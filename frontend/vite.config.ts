@@ -17,6 +17,8 @@ export default defineConfig({
   },
   build: {
     sourcemap: false,
+    // Never inline assets as data: URIs; the Content Security Policy only allows same-origin fonts.
+    assetsInlineLimit: 0,
     chunkSizeWarningLimit: 900,
   },
   test: {
