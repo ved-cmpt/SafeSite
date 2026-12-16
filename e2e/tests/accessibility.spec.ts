@@ -1,0 +1,43 @@
+import { expect, test } from "@playwright/test";
+
+import { PERSONAS, expectAccessible, startDemo, switchPersona } from "./helpers";
+
+test("landing page has no serious accessibility violations", async ({ page }) => {
+  await page.goto("/");
+  await expectAccessible(page, "landing");
+});
+
+test("core app pages have no serious accessibility violations", async ({ page }) => {
+  await startDemo(page);
+  const pages = ["/app", "/app/hazards", "/app/hazards/new", "/app/incidents", "/app/inspections", "/app/actions", "/app/reports", "/app/notifications", "/app/templates", "/app/documents", "/app/sites"];
+  for (const path of pages) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await expectAccessible(page, path);
+  }
+  // Detail pages and an open dialog.
+  await page.goto("/app/hazards");
+  await page.getByRole("link", { name: /HAZ-/ }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expectAccessible(page, "hazard detail");
+  await page.goto("/app/inspections?status=");
+  await page.getByRole("link", { name: /INS-/ }).first().click();
+  await page.waitForLoadState("networkidle");
+  await expectAccessible(page, "inspection detail");
+
+  await switchPersona(page, PERSONAS.admin);
+  await page.goto("/app/users");
+  await page.waitForLoadState("networkidle");
+  await expectAccessible(page, "people");
+});
+
+test("phone layout has no serious accessibility violations", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await startDemo(page);
+  await page.waitForLoadState("networkidle");
+  await expectAccessible(page, "phone overview");
+  await page.goto("/app/hazards/new");
+  await expectAccessible(page, "phone report form");
+});
