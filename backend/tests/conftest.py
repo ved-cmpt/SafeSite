@@ -18,6 +18,8 @@ os.environ["MAINTENANCE_ENABLED"] = "false"
 os.environ["RATE_LIMIT_SESSIONS_PER_HOUR"] = "100000"
 os.environ["RATE_LIMIT_WRITES_PER_MINUTE"] = "100000"
 os.environ["STATIC_DIR"] = "does-not-exist"
+# Visitors are simulated behind one proxy hop, as in production, via X-Forwarded-For.
+os.environ["TRUSTED_PROXY_HOPS"] = "1"
 
 from alembic.config import Config
 from fastapi.testclient import TestClient

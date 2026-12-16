@@ -21,12 +21,21 @@ from app.services import demo
 router = APIRouter()
 
 
-def _client_ip(request: Request) -> str:
-    # Behind the host's proxy the first X-Forwarded-For entry is the visitor.
-    forwarded = request.headers.get("x-forwarded-for", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip()[:64]
-    return request.client.host if request.client else "unknown"
+def client_ip(request: Request) -> str:
+    """Visitor address for rate limiting.
+
+    Clients can put anything in X-Forwarded-For, so only the entries appended by our own
+    proxies are trusted: with N trusted hops the visitor is the Nth entry from the right.
+    """
+    hops = get_settings().trusted_proxy_hops
+    socket_ip = request.client.host if request.client else "unknown"
+    if hops == 0:
+        return socket_ip
+    header = request.headers.get("x-forwarded-for", "")
+    entries = [e.strip() for e in header.split(",") if e.strip()]
+    if len(entries) < hops:
+        return socket_ip
+    return entries[-hops][:64]
 
 
 def _set_cookies(response: Response, token: str, csrf: str) -> None:
@@ -51,7 +60,7 @@ def start_demo(request: Request, response: Response, db: DB) -> MeOut:
     """Create an isolated, freshly seeded demo workspace for this visitor."""
     if request.headers.get(NEW_SESSION_HEADER) != NEW_SESSION_HEADER_VALUE:
         raise ApiError(403, "csrf_failed", "Start the demo from the SafeSite page")
-    issued = demo.create_session(db, _client_ip(request))
+    issued = demo.create_session(db, client_ip(request))
     _set_cookies(response, issued.token, issued.csrf)
     ctx = demo.build_ctx(db, issued.session, str(getattr(request.state, "request_id", "")))
     return demo.me(ctx)

@@ -93,3 +93,45 @@ def test_production_accepts_real_settings_and_normalises_url():
     )
     assert s.database_url.startswith("postgresql+psycopg://")
     assert s.cookie_secure is True
+
+
+def _req(headers: dict[str, str], host: str = "10.0.0.9"):
+    from starlette.requests import Request
+
+    raw = [(k.lower().encode(), v.encode()) for k, v in headers.items()]
+    return Request({"type": "http", "headers": raw, "client": (host, 1234)})
+
+
+def test_forwarded_for_is_ignored_without_trusted_proxies(settings_override):
+    from app.api.v1.session import client_ip
+
+    settings_override(trusted_proxy_hops=0)
+    assert client_ip(_req({"X-Forwarded-For": "1.2.3.4"})) == "10.0.0.9"
+
+
+def test_only_proxy_appended_forwarded_entries_are_trusted(settings_override):
+    from app.api.v1.session import client_ip
+
+    settings_override(trusted_proxy_hops=1)
+    # A client forges the first entry; the trusted proxy appends the real address last.
+    assert client_ip(_req({"X-Forwarded-For": "6.6.6.6, 203.0.113.7"})) == "203.0.113.7"
+    assert client_ip(_req({})) == "10.0.0.9"
+
+
+def test_invalid_configuration_never_echoes_secret_values(monkeypatch):
+    from app.core.config import ConfigurationError, get_settings
+
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("SESSION_SECRET", "short-secret-value")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:hunter2-password@db.example.net/x")
+    monkeypatch.setenv("PUBLIC_BASE_URL", "https://demo.example.net")
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(ConfigurationError) as info:
+            get_settings()
+        message = str(info.value)
+        assert "SESSION_SECRET" in message
+        assert "hunter2" not in message
+        assert "short-secret-value" not in message
+    finally:
+        get_settings.cache_clear()

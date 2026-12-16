@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_SECRET = "change-me-local-development-secret-only"  # noqa: S105
@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     # Opportunistic maintenance (reminders + cleanup) run from request traffic.
     maintenance_interval_seconds: int = Field(default=300, ge=0)
     maintenance_enabled: bool = True
+    # Number of reverse proxies in front of the app that append to X-Forwarded-For.
+    # 0 = use the socket address (local, Docker Compose); 1 = one host proxy (e.g. Render).
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
 
     static_dir: str = "static"
     log_level: str = "INFO"
@@ -71,6 +74,17 @@ class Settings(BaseSettings):
         return self.is_production
 
 
+class ConfigurationError(SystemExit):
+    """Startup refused because of invalid settings. Never echoes the values themselves."""
+
+
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    try:
+        return Settings()
+    except ValidationError as exc:
+        problems = "; ".join(
+            f"{'.'.join(str(p) for p in err['loc']) or 'settings'}: {err['msg']}"
+            for err in exc.errors(include_input=False, include_url=False)
+        )
+        raise ConfigurationError(f"Invalid configuration: {problems}") from None
