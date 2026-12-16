@@ -1,0 +1,16 @@
+# The Dockerfile copies only frontend/, backend/ and infra/start.sh; this keeps the build context small.
+.git
+.github
+.env
+.env.*
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+backend/tests
+e2e
+docs
+*.md
