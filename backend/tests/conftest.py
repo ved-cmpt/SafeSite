@@ -19,16 +19,16 @@ os.environ["RATE_LIMIT_SESSIONS_PER_HOUR"] = "100000"
 os.environ["RATE_LIMIT_WRITES_PER_MINUTE"] = "100000"
 os.environ["STATIC_DIR"] = "does-not-exist"
 
-from alembic.config import Config  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import text  # noqa: E402
-from sqlalchemy.orm import Session  # noqa: E402
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
-from alembic import command  # noqa: E402
-from app.core.config import get_settings  # noqa: E402
-from app.core.security import CSRF_COOKIE, CSRF_HEADER  # noqa: E402
-from app.db.session import get_engine, get_sessionmaker  # noqa: E402
-from app.seed import data as seed_data  # noqa: E402
+from alembic import command
+from app.core.config import get_settings
+from app.core.security import CSRF_COOKIE, CSRF_HEADER
+from app.db.session import get_engine, get_sessionmaker
+from app.seed import data as seed_data
 
 PERSONA_NAMES = {key: name for key, name, *_ in seed_data.USERS}
 
@@ -96,8 +96,11 @@ class Visitor:
     def ok(self, method: str, path: str, json: Any = None, status: int = 200) -> Any:
         r = getattr(self, method)(path, json) if json is not None else getattr(self, method)(path)
         assert r.status_code == status, f"{method.upper()} {path}: {r.status_code} {r.text}"
-        return r.json() if r.content and r.headers.get("content-type", "").startswith(
-            "application/json") else r
+        return (
+            r.json()
+            if r.content and r.headers.get("content-type", "").startswith("application/json")
+            else r
+        )
 
     def persona_id(self, key: str) -> str:
         name = PERSONA_NAMES[key]

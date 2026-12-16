@@ -48,7 +48,11 @@ def test_new_session_starts_as_hse_coordinator_with_personas(visitor):
     assert me["workspace"]["is_demo"] is True
     assert len(me["personas"]) == 8
     assert {p["role"] for p in me["personas"]} == {
-        "worker", "supervisor", "hse_coordinator", "admin"}
+        "worker",
+        "supervisor",
+        "hse_coordinator",
+        "admin",
+    }
 
 
 def test_state_change_without_csrf_header_is_rejected(visitor):
@@ -74,15 +78,21 @@ def test_persona_switch_changes_server_side_role(visitor):
 def test_role_in_request_body_is_ignored(visitor):
     visitor.act_as("wrk1")
     site = visitor.site_id("RSO")
-    body = {"site_id": site, "title": "Wet floor near entrance", "category": "other",
-            "description": "Rain water pooling inside the main entrance doors.",
-            "observed_at": (utcnow() - timedelta(minutes=5)).isoformat(),
-            "role": "hse_coordinator", "reporter_id": visitor.persona_id("hse1")}
+    body = {
+        "site_id": site,
+        "title": "Wet floor near entrance",
+        "category": "other",
+        "description": "Rain water pooling inside the main entrance doors.",
+        "observed_at": (utcnow() - timedelta(minutes=5)).isoformat(),
+        "role": "hse_coordinator",
+        "reporter_id": visitor.persona_id("hse1"),
+    }
     created = visitor.ok("post", "/hazards", body, status=201)
     assert created["reporter"]["name"] == "Jamie Okafor"
-    r = visitor.post(f"/hazards/{created['id']}/transitions",
-                     {"action": "start_review", "expected_version": created["version"],
-                      "role": "supervisor"})
+    r = visitor.post(
+        f"/hazards/{created['id']}/transitions",
+        {"action": "start_review", "expected_version": created["version"], "role": "supervisor"},
+    )
     assert r.status_code == 403
 
 
@@ -93,15 +103,21 @@ def test_persona_from_another_workspace_is_not_found(visitor, new_visitor):
 
 
 def test_idle_session_expires(visitor, db):
-    db.execute(update(DemoSession).values(last_seen_at=utcnow() - timedelta(hours=3)).where(
-        DemoSession.workspace_id == visitor.me["workspace"]["id"]))
+    db.execute(
+        update(DemoSession)
+        .values(last_seen_at=utcnow() - timedelta(hours=3))
+        .where(DemoSession.workspace_id == visitor.me["workspace"]["id"])
+    )
     db.commit()
     assert visitor.get("/me").status_code == 401
 
 
 def test_absolute_session_lifetime(visitor, db):
-    db.execute(update(DemoSession).values(expires_at=utcnow() - timedelta(seconds=1)).where(
-        DemoSession.workspace_id == visitor.me["workspace"]["id"]))
+    db.execute(
+        update(DemoSession)
+        .values(expires_at=utcnow() - timedelta(seconds=1))
+        .where(DemoSession.workspace_id == visitor.me["workspace"]["id"])
+    )
     db.commit()
     assert visitor.get("/me").status_code == 401
 
@@ -109,10 +125,16 @@ def test_absolute_session_lifetime(visitor, db):
 def test_cleanup_purges_expired_workspaces_foreign_key_safely(visitor, new_visitor, db):
     keep = new_visitor()
     ws_id = visitor.me["workspace"]["id"]
-    db.execute(update(DemoSession).values(expires_at=utcnow() - timedelta(minutes=1)).where(
-        DemoSession.workspace_id == ws_id))
-    db.execute(update(Workspace).values(created_at=utcnow() - timedelta(hours=25)).where(
-        Workspace.id == ws_id))
+    db.execute(
+        update(DemoSession)
+        .values(expires_at=utcnow() - timedelta(minutes=1))
+        .where(DemoSession.workspace_id == ws_id)
+    )
+    db.execute(
+        update(Workspace)
+        .values(created_at=utcnow() - timedelta(hours=25))
+        .where(Workspace.id == ws_id)
+    )
     db.commit()
     cleanup_expired(db)
     db.commit()
@@ -124,9 +146,13 @@ def test_cleanup_purges_expired_workspaces_foreign_key_safely(visitor, new_visit
 def test_reset_replaces_only_this_visitors_workspace(visitor, new_visitor, db):
     other = new_visitor()
     site = visitor.site_id("RSO")
-    body = {"site_id": site, "title": "Visitor specific record", "category": "other",
-            "description": "A record that should disappear after reset.",
-            "observed_at": (utcnow() - timedelta(minutes=5)).isoformat()}
+    body = {
+        "site_id": site,
+        "title": "Visitor specific record",
+        "category": "other",
+        "description": "A record that should disappear after reset.",
+        "observed_at": (utcnow() - timedelta(minutes=5)).isoformat(),
+    }
     visitor.ok("post", "/hazards", body, status=201)
     other_body = {**body, "site_id": other.site_id("RSO"), "title": "Other visitor record"}
     other.ok("post", "/hazards", other_body, status=201)
@@ -156,8 +182,10 @@ def test_session_creation_is_rate_limited(app, settings_override):
     v = Visitor(app, ip="203.0.113.77")
     for _ in range(2):
         v.start()
-    r = v.client.post("/api/v1/demo/sessions",
-                      headers={"X-Requested-With": "SafeSite", "X-Forwarded-For": "203.0.113.77"})
+    r = v.client.post(
+        "/api/v1/demo/sessions",
+        headers={"X-Requested-With": "SafeSite", "X-Forwarded-For": "203.0.113.77"},
+    )
     assert r.status_code == 429
     assert r.json()["code"] == "rate_limited"
 
@@ -172,9 +200,13 @@ def test_writes_are_rate_limited(visitor, settings_override):
 def test_record_quota_is_enforced(visitor, settings_override):
     settings_override(demo_max_records=1)
     site = visitor.site_id("RSO")
-    body = {"site_id": site, "title": "Quota check record", "category": "other",
-            "description": "Testing the per-workspace record quota limit.",
-            "observed_at": (utcnow() - timedelta(minutes=5)).isoformat()}
+    body = {
+        "site_id": site,
+        "title": "Quota check record",
+        "category": "other",
+        "description": "Testing the per-workspace record quota limit.",
+        "observed_at": (utcnow() - timedelta(minutes=5)).isoformat(),
+    }
     visitor.ok("post", "/hazards", body, status=201)
     r = visitor.post("/hazards", body)
     assert r.status_code == 429

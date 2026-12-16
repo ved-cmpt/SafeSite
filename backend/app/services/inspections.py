@@ -342,9 +342,7 @@ def to_out(ctx: Ctx, rows: list[Inspection], detail: bool = False) -> list[Inspe
         from app.models import Hazard
 
         hazard_refs = dict(
-            ctx.db.execute(
-                select(Hazard.id, Hazard.reference).where(Hazard.id.in_(linked))
-            ).all()
+            ctx.db.execute(select(Hazard.id, Hazard.reference).where(Hazard.id.in_(linked))).all()
         )
     out = []
     for ins in rows:

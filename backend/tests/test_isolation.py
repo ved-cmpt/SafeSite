@@ -11,9 +11,13 @@ SECRET_TITLE = "Isolation marker record 7781"
 
 def _create_marker(v):
     v.act_as("sup1")
-    body = {"site_id": v.site_id("RSO"), "title": SECRET_TITLE, "category": "electrical",
-            "description": "Only the first visitor should ever see this record.",
-            "observed_at": (utcnow() - timedelta(minutes=10)).isoformat()}
+    body = {
+        "site_id": v.site_id("RSO"),
+        "title": SECRET_TITLE,
+        "category": "electrical",
+        "description": "Only the first visitor should ever see this record.",
+        "observed_at": (utcnow() - timedelta(minutes=10)).isoformat(),
+    }
     return v.ok("post", "/hazards", body, status=201)
 
 
@@ -31,18 +35,28 @@ def test_second_visitor_cannot_change_or_link_to_first_visitors_record(new_visit
     first, second = new_visitor(), new_visitor()
     marker = _create_marker(first)
     hid = marker["id"]
-    r = second.post(f"/hazards/{hid}/transitions",
-                    {"action": "start_review", "expected_version": marker["version"]})
+    r = second.post(
+        f"/hazards/{hid}/transitions",
+        {"action": "start_review", "expected_version": marker["version"]},
+    )
     assert r.status_code == 404
     r = second.patch(f"/hazards/{hid}", {"expected_version": 1, "title": "Hijacked title"})
     assert r.status_code == 404
-    r = second.post(f"/hazards/{hid}/assessments",
-                    {"likelihood": 1, "severity": 1, "rationale": "Trying to rate it",
-                     "control_type": "ppe"})
+    r = second.post(
+        f"/hazards/{hid}/assessments",
+        {"likelihood": 1, "severity": 1, "rationale": "Trying to rate it", "control_type": "ppe"},
+    )
     assert r.status_code == 404
-    r = second.post("/actions", {"hazard_id": hid, "title": "Cross workspace action",
-                                 "control_type": "ppe", "owner_id": second.persona_id("wrk1"),
-                                 "due_date": utcnow().date().isoformat()})
+    r = second.post(
+        "/actions",
+        {
+            "hazard_id": hid,
+            "title": "Cross workspace action",
+            "control_type": "ppe",
+            "owner_id": second.persona_id("wrk1"),
+            "due_date": utcnow().date().isoformat(),
+        },
+    )
     assert r.status_code == 404
     assert second.get(f"/audit/hazard/{hid}").status_code == 404
     assert first.get(f"/hazards/{hid}").json()["title"] == SECRET_TITLE
@@ -62,9 +76,13 @@ def test_exports_and_reports_are_workspace_scoped(new_visitor):
 def test_site_ids_from_another_workspace_are_rejected(new_visitor):
     first, second = new_visitor(), new_visitor()
     foreign_site = first.site_id("RSO")
-    body = {"site_id": foreign_site, "title": "Record on foreign site", "category": "other",
-            "description": "Should be rejected because the site belongs elsewhere.",
-            "observed_at": (utcnow() - timedelta(minutes=10)).isoformat()}
+    body = {
+        "site_id": foreign_site,
+        "title": "Record on foreign site",
+        "category": "other",
+        "description": "Should be rejected because the site belongs elsewhere.",
+        "observed_at": (utcnow() - timedelta(minutes=10)).isoformat(),
+    }
     r = second.post("/hazards", body)
     assert r.status_code == 422
     assert second.get(f"/sites/{foreign_site}").status_code == 404

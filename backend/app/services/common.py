@@ -207,8 +207,7 @@ def notify(
                 index_elements=["recipient_id", "dedupe_key"],
                 index_where=text("dedupe_key IS NOT NULL"),
             )
-        result = db.execute(stmt)
-        created += int(getattr(result, "rowcount", 0) or 0)
+        created += len(db.execute(stmt.returning(Notification.id)).all())
     return created
 
 

@@ -11,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from app.core.timeutil import local_today, utcnow
 from app.models import AuditEvent, CorrectiveAction, Notification
 from app.services.actions import is_overdue
-from tests.fixtures import FixtureClient, build_fixture_workspace, hazard_payload
+from tests.fixtures import FixtureClient, build_fixture_workspace, hazard_payload, today
 
 
 @pytest.fixture
@@ -25,26 +25,47 @@ def triaged(fx, band=(2, 3)):
     """A hazard reported by worker_a, reviewed and rated by sup_a, in action_required."""
     w, sup = fx.clients["worker_a"], fx.clients["sup_a"]
     h = w.ok("post", "/hazards", hazard_payload(fx.sites["A"]), status=201)
-    h = sup.ok("post", f"/hazards/{h['id']}/transitions",
-               {"action": "start_review", "expected_version": h["version"]})
-    sup.ok("post", f"/hazards/{h['id']}/assessments",
-           {"likelihood": band[0], "severity": band[1], "rationale": "Rated during triage",
-            "control_type": "engineering"}, status=201)
+    h = sup.ok(
+        "post",
+        f"/hazards/{h['id']}/transitions",
+        {"action": "start_review", "expected_version": h["version"]},
+    )
+    sup.ok(
+        "post",
+        f"/hazards/{h['id']}/assessments",
+        {
+            "likelihood": band[0],
+            "severity": band[1],
+            "rationale": "Rated during triage",
+            "control_type": "engineering",
+        },
+        status=201,
+    )
     h = sup.ok("get", f"/hazards/{h['id']}")
-    return sup.ok("post", f"/hazards/{h['id']}/transitions",
-                  {"action": "require_action", "expected_version": h["version"]})
+    return sup.ok(
+        "post",
+        f"/hazards/{h['id']}/transitions",
+        {"action": "require_action", "expected_version": h["version"]},
+    )
 
 
 def new_action(fx, h, owner="worker_a", by="sup_a", **extra):
-    body = {"hazard_id": h["id"], "title": "Fix the loose cable", "control_type": "engineering",
-            "owner_id": str(fx.users[owner].id),
-            "due_date": (date.today() + timedelta(days=5)).isoformat(), **extra}
+    body = {
+        "hazard_id": h["id"],
+        "title": "Fix the loose cable",
+        "control_type": "engineering",
+        "owner_id": str(fx.users[owner].id),
+        "due_date": (today() + timedelta(days=5)).isoformat(),
+        **extra,
+    }
     return fx.clients[by].ok("post", "/actions", body, status=201)
 
 
 def act(fx, who, a, action, **extra):
-    return fx.clients[who].post(f"/actions/{a['id']}/transitions",
-                                {"action": action, "expected_version": a["version"], **extra})
+    return fx.clients[who].post(
+        f"/actions/{a['id']}/transitions",
+        {"action": action, "expected_version": a["version"], **extra},
+    )
 
 
 def complete(fx, a, owner="worker_a"):
@@ -62,48 +83,70 @@ def test_submission_requires_meaningful_text_but_drafts_do_not(fx):
     r = w.post("/hazards", hazard_payload(fx.sites["A"], description="Too short"))
     assert r.status_code == 422
     assert "description" in r.json()["field_errors"]
-    draft = w.ok("post", "/hazards", hazard_payload(fx.sites["A"], description="Short",
-                                                    submit=False), status=201)
+    draft = w.ok(
+        "post",
+        "/hazards",
+        hazard_payload(fx.sites["A"], description="Short", submit=False),
+        status=201,
+    )
     assert draft["status"] == "draft"
     assert fx.clients["sup_a"].get(f"/hazards/{draft['id']}").status_code == 404
-    r = w.post(f"/hazards/{draft['id']}/transitions",
-               {"action": "submit", "expected_version": draft["version"]})
+    r = w.post(
+        f"/hazards/{draft['id']}/transitions",
+        {"action": "submit", "expected_version": draft["version"]},
+    )
     assert r.status_code == 422
-    draft = w.ok("patch", f"/hazards/{draft['id']}",
-                 {"expected_version": draft["version"],
-                  "description": "Cable lying across the walkway at the gate."})
-    sub = w.ok("post", f"/hazards/{draft['id']}/transitions",
-               {"action": "submit", "expected_version": draft["version"]})
+    draft = w.ok(
+        "patch",
+        f"/hazards/{draft['id']}",
+        {
+            "expected_version": draft["version"],
+            "description": "Cable lying across the walkway at the gate.",
+        },
+    )
+    sub = w.ok(
+        "post",
+        f"/hazards/{draft['id']}/transitions",
+        {"action": "submit", "expected_version": draft["version"]},
+    )
     assert sub["status"] == "submitted"
 
 
 def test_future_observation_time_is_rejected(fx):
     future = (utcnow() + timedelta(hours=2)).isoformat()
-    r = fx.clients["worker_a"].post("/hazards", hazard_payload(fx.sites["A"],
-                                                              observed_at=future))
+    r = fx.clients["worker_a"].post("/hazards", hazard_payload(fx.sites["A"], observed_at=future))
     assert r.status_code == 422
 
 
 def test_references_are_sequential_per_workspace(fx):
     w = fx.clients["worker_a"]
-    refs = [w.ok("post", "/hazards", hazard_payload(fx.sites["A"]), status=201)["reference"]
-            for _ in range(3)]
+    refs = [
+        w.ok("post", "/hazards", hazard_payload(fx.sites["A"]), status=201)["reference"]
+        for _ in range(3)
+    ]
     assert refs == ["HAZ-0001", "HAZ-0002", "HAZ-0003"]
 
 
 def test_reporter_cannot_edit_after_submission_and_amendments_are_audited(fx, db):
     w, sup = fx.clients["worker_a"], fx.clients["sup_a"]
     h = w.ok("post", "/hazards", hazard_payload(fx.sites["A"]), status=201)
-    assert w.patch(f"/hazards/{h['id']}", {"expected_version": 1, "title": "Changed"}
-                   ).status_code == 403
-    r = sup.patch(f"/hazards/{h['id']}", {"expected_version": 1, "observed_at":
-                                          utcnow().isoformat()})
+    assert (
+        w.patch(f"/hazards/{h['id']}", {"expected_version": 1, "title": "Changed"}).status_code
+        == 403
+    )
+    r = sup.patch(
+        f"/hazards/{h['id']}", {"expected_version": 1, "observed_at": utcnow().isoformat()}
+    )
     assert r.status_code == 422
-    amended = sup.ok("patch", f"/hazards/{h['id']}",
-                     {"expected_version": 1, "title": "Loose cable across gate walkway"})
+    amended = sup.ok(
+        "patch",
+        f"/hazards/{h['id']}",
+        {"expected_version": 1, "title": "Loose cable across gate walkway"},
+    )
     assert amended["version"] == 2
-    event = db.scalar(select(AuditEvent).where(AuditEvent.resource_id == h["id"],
-                                               AuditEvent.action == "amended"))
+    event = db.scalar(
+        select(AuditEvent).where(AuditEvent.resource_id == h["id"], AuditEvent.action == "amended")
+    )
     assert event.before == {"title": "Trip hazard at the gate"}
     assert event.after == {"title": "Loose cable across gate walkway"}
 
@@ -111,32 +154,57 @@ def test_reporter_cannot_edit_after_submission_and_amendments_are_audited(fx, db
 def test_void_requires_reason_and_reopen_restores_review(fx):
     sup, hse = fx.clients["sup_a"], fx.clients["hse_a"]
     h = fx.clients["worker_a"].ok("post", "/hazards", hazard_payload(fx.sites["A"]), status=201)
-    r = sup.post(f"/hazards/{h['id']}/transitions",
-                 {"action": "void", "expected_version": h["version"]})
+    r = sup.post(
+        f"/hazards/{h['id']}/transitions", {"action": "void", "expected_version": h["version"]}
+    )
     assert r.status_code == 422
-    v = sup.ok("post", f"/hazards/{h['id']}/transitions",
-               {"action": "void", "expected_version": h["version"],
-                "reason": "Duplicate of an existing report"})
+    v = sup.ok(
+        "post",
+        f"/hazards/{h['id']}/transitions",
+        {
+            "action": "void",
+            "expected_version": h["version"],
+            "reason": "Duplicate of an existing report",
+        },
+    )
     assert v["status"] == "voided" and v["status_reason"].startswith("Duplicate")
-    assert sup.post(f"/hazards/{h['id']}/transitions",
-                    {"action": "reopen", "expected_version": v["version"],
-                     "reason": "Not a duplicate after all"}).status_code == 403
-    reopened = hse.ok("post", f"/hazards/{h['id']}/transitions",
-                      {"action": "reopen", "expected_version": v["version"],
-                       "reason": "Not a duplicate after all"})
+    assert (
+        sup.post(
+            f"/hazards/{h['id']}/transitions",
+            {
+                "action": "reopen",
+                "expected_version": v["version"],
+                "reason": "Not a duplicate after all",
+            },
+        ).status_code
+        == 403
+    )
+    reopened = hse.ok(
+        "post",
+        f"/hazards/{h['id']}/transitions",
+        {
+            "action": "reopen",
+            "expected_version": v["version"],
+            "reason": "Not a duplicate after all",
+        },
+    )
     assert reopened["status"] == "under_review"
 
 
 def test_full_hazard_to_closure_flow_with_gates(fx, db):
     h = triaged(fx)
     sup, hse = fx.clients["sup_a"], fx.clients["hse_a"]
-    r = sup.post(f"/hazards/{h['id']}/transitions",
-                 {"action": "request_closure", "expected_version": h["version"]})
+    r = sup.post(
+        f"/hazards/{h['id']}/transitions",
+        {"action": "request_closure", "expected_version": h["version"]},
+    )
     assert r.status_code == 409 and r.json()["code"] == "actions_required"
 
     a = new_action(fx, h)
-    r = sup.post(f"/hazards/{h['id']}/transitions",
-                 {"action": "request_closure", "expected_version": h["version"]})
+    r = sup.post(
+        f"/hazards/{h['id']}/transitions",
+        {"action": "request_closure", "expected_version": h["version"]},
+    )
     assert r.status_code == 409 and r.json()["code"] == "actions_unresolved"
 
     a = complete(fx, a)
@@ -147,23 +215,43 @@ def test_full_hazard_to_closure_flow_with_gates(fx, db):
     assert verified.json()["verifier"]["name"] == "Hse A"
 
     h = sup.ok("get", f"/hazards/{h['id']}")
-    h = sup.ok("post", f"/hazards/{h['id']}/transitions",
-               {"action": "request_closure", "expected_version": h["version"]})
+    h = sup.ok(
+        "post",
+        f"/hazards/{h['id']}/transitions",
+        {"action": "request_closure", "expected_version": h["version"]},
+    )
     assert h["status"] == "ready_for_review"
-    r = sup.post(f"/hazards/{h['id']}/transitions",
-                 {"action": "close", "expected_version": h["version"]})
+    r = sup.post(
+        f"/hazards/{h['id']}/transitions", {"action": "close", "expected_version": h["version"]}
+    )
     assert r.status_code == 403
-    closed = hse.ok("post", f"/hazards/{h['id']}/transitions",
-                    {"action": "close", "expected_version": h["version"],
-                     "reason": "Cable removed and verified"})
+    closed = hse.ok(
+        "post",
+        f"/hazards/{h['id']}/transitions",
+        {
+            "action": "close",
+            "expected_version": h["version"],
+            "reason": "Cable removed and verified",
+        },
+    )
     assert closed["status"] == "closed"
-    actions = [e.action for e in db.scalars(select(AuditEvent).where(
-        AuditEvent.resource_id == h["id"]).order_by(AuditEvent.created_at))]
+    actions = [
+        e.action
+        for e in db.scalars(
+            select(AuditEvent)
+            .where(AuditEvent.resource_id == h["id"])
+            .order_by(AuditEvent.created_at)
+        )
+    ]
     assert actions[:2] == ["created", "start_review"]
     assert actions[-1] == "close"
-    closure_note = db.scalar(select(Notification).where(
-        Notification.recipient_id == fx.users["worker_a"].id, Notification.type == "closure",
-        Notification.resource_id == h["id"]))
+    closure_note = db.scalar(
+        select(Notification).where(
+            Notification.recipient_id == fx.users["worker_a"].id,
+            Notification.type == "closure",
+            Notification.resource_id == h["id"],
+        )
+    )
     assert closure_note is not None
 
 
@@ -173,21 +261,30 @@ def test_full_hazard_to_closure_flow_with_gates(fx, db):
 def test_action_owner_must_belong_to_site_and_due_date_not_past(fx):
     h = triaged(fx)
     sup = fx.clients["sup_a"]
-    body = {"hazard_id": h["id"], "title": "Fix the loose cable", "control_type": "engineering",
-            "owner_id": str(fx.users["worker_b"].id),
-            "due_date": (date.today() + timedelta(days=5)).isoformat()}
+    body = {
+        "hazard_id": h["id"],
+        "title": "Fix the loose cable",
+        "control_type": "engineering",
+        "owner_id": str(fx.users["worker_b"].id),
+        "due_date": (today() + timedelta(days=5)).isoformat(),
+    }
     r = sup.post("/actions", body)
     assert r.status_code == 422 and "owner_id" in r.json()["field_errors"]
     body["owner_id"] = str(fx.users["worker_a"].id)
-    body["due_date"] = (date.today() - timedelta(days=5)).isoformat()
+    body["due_date"] = (today() - timedelta(days=5)).isoformat()
     assert sup.post("/actions", body).status_code == 422
 
 
 def test_action_needs_exactly_one_source(fx):
     h = triaged(fx)
-    body = {"hazard_id": h["id"], "incident_id": h["id"], "title": "Two sources at once",
-            "control_type": "ppe", "owner_id": str(fx.users["worker_a"].id),
-            "due_date": date.today().isoformat()}
+    body = {
+        "hazard_id": h["id"],
+        "incident_id": h["id"],
+        "title": "Two sources at once",
+        "control_type": "ppe",
+        "owner_id": str(fx.users["worker_a"].id),
+        "due_date": today().isoformat(),
+    }
     r = fx.clients["sup_a"].post("/actions", body)
     assert r.status_code == 422
 
@@ -196,8 +293,9 @@ def test_database_enforces_exactly_one_source(fx, db):
     h = triaged(fx)
     a = new_action(fx, h)
     with pytest.raises(IntegrityError):
-        db.execute(text("UPDATE corrective_actions SET hazard_id = NULL WHERE id = :id"),
-                    {"id": a["id"]})
+        db.execute(
+            text("UPDATE corrective_actions SET hazard_id = NULL WHERE id = :id"), {"id": a["id"]}
+        )
     db.rollback()
 
 
@@ -231,8 +329,13 @@ def test_hse_cannot_verify_action_they_completed(fx):
 def test_database_rejects_self_verification(fx, db):
     a = complete(fx, new_action(fx, triaged(fx)))
     with pytest.raises(IntegrityError):
-        db.execute(text("UPDATE corrective_actions SET status='verified', verifier_id=owner_id, "
-                        "verified_at=now() WHERE id=:id"), {"id": a["id"]})
+        db.execute(
+            text(
+                "UPDATE corrective_actions SET status='verified', verifier_id=owner_id, "
+                "verified_at=now() WHERE id=:id"
+            ),
+            {"id": a["id"]},
+        )
     db.rollback()
 
 
@@ -243,8 +346,11 @@ def test_rejection_returns_to_in_progress_with_reason_and_notifies_owner(fx, db)
     assert r.status_code == 200
     assert r.json()["status"] == "in_progress"
     assert r.json()["rejection_reason"].startswith("Cable clips")
-    note = db.scalar(select(Notification).where(
-        Notification.recipient_id == fx.users["worker_a"].id, Notification.type == "rejection"))
+    note = db.scalar(
+        select(Notification).where(
+            Notification.recipient_id == fx.users["worker_a"].id, Notification.type == "rejection"
+        )
+    )
     assert note is not None
 
 
@@ -254,12 +360,24 @@ def test_cancel_rules_for_required_actions(fx):
     r = act(fx, "sup_a", a, "cancel", reason="Not needed after all")
     assert r.status_code == 403  # supervisor must name a replacement
     other = new_action(fx, triaged(fx))
-    r = act(fx, "sup_a", a, "cancel", reason="Replaced by a better fix",
-            replacement_action_id=other["id"])
+    r = act(
+        fx,
+        "sup_a",
+        a,
+        "cancel",
+        reason="Replaced by a better fix",
+        replacement_action_id=other["id"],
+    )
     assert r.status_code == 422  # replacement must share the source
     replacement = new_action(fx, h)
-    r = act(fx, "sup_a", a, "cancel", reason="Replaced by a better fix",
-            replacement_action_id=replacement["id"])
+    r = act(
+        fx,
+        "sup_a",
+        a,
+        "cancel",
+        reason="Replaced by a better fix",
+        replacement_action_id=replacement["id"],
+    )
     assert r.status_code == 200
     assert r.json()["cancel_disposition"] == "replaced"
     r = act(fx, "hse_a", replacement, "cancel", reason="Hazard removed at source by client")
@@ -273,25 +391,35 @@ def test_stale_version_returns_conflict(fx):
     r = act(fx, "sup_a", a, "start")  # same expected_version as before
     assert r.status_code == 409
     assert r.json()["code"] == "version_conflict"
-    r = fx.clients["sup_a"].patch(f"/actions/{a['id']}", {"expected_version": a["version"],
-                                                         "priority": "high"})
+    r = fx.clients["sup_a"].patch(
+        f"/actions/{a['id']}", {"expected_version": a["version"], "priority": "high"}
+    )
     assert r.status_code == 409
 
 
 def test_reassignment_and_due_date_history(fx, db):
     a = new_action(fx, triaged(fx))
-    new_due = (date.today() + timedelta(days=9)).isoformat()
-    updated = fx.clients["sup_a"].ok("patch", f"/actions/{a['id']}",
-                                     {"expected_version": a["version"],
-                                      "owner_id": str(fx.users["worker_a2"].id),
-                                      "due_date": new_due})
+    new_due = (today() + timedelta(days=9)).isoformat()
+    updated = fx.clients["sup_a"].ok(
+        "patch",
+        f"/actions/{a['id']}",
+        {
+            "expected_version": a["version"],
+            "owner_id": str(fx.users["worker_a2"].id),
+            "due_date": new_due,
+        },
+    )
     assert updated["owner"]["name"] == "Worker A2"
-    actions = {e.action for e in db.scalars(select(AuditEvent).where(
-        AuditEvent.resource_id == a["id"]))}
+    actions = {
+        e.action for e in db.scalars(select(AuditEvent).where(AuditEvent.resource_id == a["id"]))
+    }
     assert {"reassigned", "due_date_changed"} <= actions
-    note = db.scalar(select(Notification).where(
-        Notification.recipient_id == fx.users["worker_a2"].id,
-        Notification.type == "reassignment"))
+    note = db.scalar(
+        select(Notification).where(
+            Notification.recipient_id == fx.users["worker_a2"].id,
+            Notification.type == "reassignment",
+        )
+    )
     assert note is not None
 
 
@@ -315,8 +443,9 @@ def test_overdue_uses_workspace_local_date():
 
 def test_overdue_filter_matches_definition(fx, db):
     a = new_action(fx, triaged(fx))
-    db.execute(text("UPDATE corrective_actions SET due_date = due_date - 10 WHERE id=:id"),
-               {"id": a["id"]})
+    db.execute(
+        text("UPDATE corrective_actions SET due_date = due_date - 10 WHERE id=:id"), {"id": a["id"]}
+    )
     db.commit()
     page = fx.clients["sup_a"].ok("get", "/actions?overdue=true")
     assert [x["id"] for x in page["items"]] == [a["id"]]

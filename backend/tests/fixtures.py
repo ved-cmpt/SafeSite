@@ -37,30 +37,48 @@ class FixtureWorkspace:
 
 def build_fixture_workspace(db: Session, timezone: str = "America/Edmonton") -> FixtureWorkspace:
     now = utcnow()
-    ws = Workspace(name="Fixture workspace", timezone=timezone, is_demo=True,
-                   records_created=0, last_active_at=now, expires_at=now + timedelta(hours=24),
-                   created_at=now, updated_at=now)
+    ws = Workspace(
+        name="Fixture workspace",
+        timezone=timezone,
+        is_demo=True,
+        records_created=0,
+        last_active_at=now,
+        expires_at=now + timedelta(hours=24),
+        created_at=now,
+        updated_at=now,
+    )
     db.add(ws)
     db.flush()
     sites = {
-        code: Site(workspace_id=ws.id, code=f"S{code}", name=f"Fixture site {code}",
-                   location="Fictional", status="active")
+        code: Site(
+            workspace_id=ws.id,
+            code=f"S{code}",
+            name=f"Fixture site {code}",
+            location="Fictional",
+            status="active",
+        )
         for code in ("A", "B", "Z")
     }
     sites["Z"].status = "archived"
     db.add_all(sites.values())
     db.flush()
     users = {
-        key: User(workspace_id=ws.id, seed_key=key, display_name=key.replace("_", " ").title(),
-                  job_title="Fixture", role=role)
+        key: User(
+            workspace_id=ws.id,
+            seed_key=key,
+            display_name=key.replace("_", " ").title(),
+            job_title="Fixture",
+            role=role,
+        )
         for key, (role, _codes) in FIXTURE_USERS.items()
     }
     db.add_all(users.values())
     db.flush()
     for key, (_role, codes) in FIXTURE_USERS.items():
         for code in [*codes, "Z"] if codes else []:
-            db.add(SiteMembership(workspace_id=ws.id, user_id=users[key].id,
-                                  site_id=sites[code].id))
+            db.add(
+                SiteMembership(workspace_id=ws.id, user_id=users[key].id, site_id=sites[code].id)
+            )
     db.commit()
     return FixtureWorkspace(ws, sites, users)
 
@@ -72,18 +90,27 @@ class FixtureClient:
         self.client = TestClient(app)
         token, csrf = new_token(), new_token()
         now = utcnow()
-        db.add(DemoSession(id=uuid.uuid4(), workspace_id=fx.workspace.id,
-                           token_hash=hash_token(token), csrf_hash=hash_token(csrf, "csrf"),
-                           user_id=fx.users[key].id, created_at=now, last_seen_at=now,
-                           expires_at=now + timedelta(hours=24)))
+        db.add(
+            DemoSession(
+                id=uuid.uuid4(),
+                workspace_id=fx.workspace.id,
+                token_hash=hash_token(token),
+                csrf_hash=hash_token(csrf, "csrf"),
+                user_id=fx.users[key].id,
+                created_at=now,
+                last_seen_at=now,
+                expires_at=now + timedelta(hours=24),
+            )
+        )
         db.commit()
         self.client.cookies.set(SESSION_COOKIE, token)
         self.client.cookies.set(CSRF_COOKIE, csrf)
         self.csrf = csrf
 
     def request(self, method: str, path: str, json: Any = None, **kw: Any) -> Any:
-        return self.client.request(method, "/api/v1" + path, json=json,
-                                   headers={CSRF_HEADER: self.csrf}, **kw)
+        return self.client.request(
+            method, "/api/v1" + path, json=json, headers={CSRF_HEADER: self.csrf}, **kw
+        )
 
     def get(self, path: str, **kw: Any) -> Any:
         return self.request("GET", path, **kw)
@@ -115,3 +142,10 @@ def hazard_payload(site: Site, **overrides: Any) -> dict[str, Any]:
     }
     payload.update(overrides)
     return payload
+
+
+def today():  # type: ignore[no-untyped-def]
+    """Today's date in the fixture workspace timezone (matches server-side due-date rules)."""
+    from app.core.timeutil import local_today
+
+    return local_today("America/Edmonton")

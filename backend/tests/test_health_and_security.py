@@ -63,23 +63,33 @@ def test_validation_errors_use_field_errors(visitor):
 @pytest.mark.parametrize(
     ("secret", "url", "base"),
     [
-        ("change-me-local-development-secret-only", "postgresql://u:p@db.example.net/x",
-         "https://demo.example.net"),
+        (
+            "change-me-local-development-secret-only",
+            "postgresql://u:p@db.example.net/x",
+            "https://demo.example.net",
+        ),
         ("short", "postgresql://u:p@db.example.net/x", "https://demo.example.net"),
-        ("k" * 40, "postgresql+psycopg://safesite:safesite@localhost:5432/safesite",
-         "https://demo.example.net"),
+        (
+            "k" * 40,
+            "postgresql+psycopg://safesite:safesite@localhost:5432/safesite",
+            "https://demo.example.net",
+        ),
         ("k" * 40, "postgresql://u:p@db.example.net/x", "http://demo.example.net"),
     ],
 )
 def test_production_refuses_default_or_unsafe_settings(secret, url, base):
     with pytest.raises(ValidationError):
-        Settings(app_env="production", session_secret=secret, database_url=url,
-                 public_base_url=base)
+        Settings(
+            app_env="production", session_secret=secret, database_url=url, public_base_url=base
+        )
 
 
 def test_production_accepts_real_settings_and_normalises_url():
-    s = Settings(app_env="production", session_secret="Zq8" * 16,
-                 database_url="postgres://u:p@db.example.net/x?sslmode=require",
-                 public_base_url="https://demo.example.net")
+    s = Settings(
+        app_env="production",
+        session_secret="Zq8" * 16,
+        database_url="postgres://u:p@db.example.net/x?sslmode=require",
+        public_base_url="https://demo.example.net",
+    )
     assert s.database_url.startswith("postgresql+psycopg://")
     assert s.cookie_secure is True

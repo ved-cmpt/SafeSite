@@ -45,12 +45,15 @@ def test_supervisor_cannot_see_other_sites(fx):
 def test_worker_cannot_triage_or_assess(fx):
     h = fx.clients["worker_a"].ok("post", "/hazards", hazard_payload(fx.sites["A"]), status=201)
     w = fx.clients["worker_a"]
-    r = w.post(f"/hazards/{h['id']}/transitions",
-               {"action": "start_review", "expected_version": h["version"]})
+    r = w.post(
+        f"/hazards/{h['id']}/transitions",
+        {"action": "start_review", "expected_version": h["version"]},
+    )
     assert r.status_code == 403
-    r = w.post(f"/hazards/{h['id']}/assessments", {"likelihood": 2, "severity": 2,
-                                                  "rationale": "I want to rate this",
-                                                  "control_type": "ppe"})
+    r = w.post(
+        f"/hazards/{h['id']}/assessments",
+        {"likelihood": 2, "severity": 2, "rationale": "I want to rate this", "control_type": "ppe"},
+    )
     assert r.status_code == 403
     assert h["allowed_transitions"] == []
     assert h["can_assess"] is False
@@ -60,8 +63,10 @@ def test_admin_cannot_make_safety_decisions(fx):
     h = fx.clients["sup_a"].ok("post", "/hazards", hazard_payload(fx.sites["A"]), status=201)
     admin = fx.clients["admin"]
     assert admin.get(f"/hazards/{h['id']}").status_code == 200
-    r = admin.post(f"/hazards/{h['id']}/transitions",
-                   {"action": "start_review", "expected_version": h["version"]})
+    r = admin.post(
+        f"/hazards/{h['id']}/transitions",
+        {"action": "start_review", "expected_version": h["version"]},
+    )
     assert r.status_code == 403
     assert admin.post("/hazards", hazard_payload(fx.sites["A"])).status_code == 403
 
@@ -83,8 +88,11 @@ def test_only_admin_manages_sites_and_users(fx):
     assert site["code"] == "NEW1"
     r = fx.clients["hse_ab"].patch(f"/users/{fx.users['worker_a'].id}", {"active": False})
     assert r.status_code == 403
-    users = fx.clients["admin"].ok("patch", f"/users/{fx.users['worker_a'].id}",
-                                   {"site_ids": [str(fx.sites["A"].id), str(fx.sites["B"].id)]})
+    users = fx.clients["admin"].ok(
+        "patch",
+        f"/users/{fx.users['worker_a'].id}",
+        {"site_ids": [str(fx.sites["A"].id), str(fx.sites["B"].id)]},
+    )
     worker = next(u for u in users if u["id"] == str(fx.users["worker_a"].id))
     assert len(worker["site_ids"]) == 2
 
@@ -93,8 +101,11 @@ def test_archiving_a_site_keeps_history(fx):
     admin = fx.clients["admin"]
     h = fx.clients["sup_a"].ok("post", "/hazards", hazard_payload(fx.sites["A"]), status=201)
     site = admin.ok("get", f"/sites/{fx.sites['A'].id}")
-    archived = admin.ok("patch", f"/sites/{fx.sites['A'].id}",
-                        {"expected_version": site["version"], "status": "archived"})
+    archived = admin.ok(
+        "patch",
+        f"/sites/{fx.sites['A'].id}",
+        {"expected_version": site["version"], "status": "archived"},
+    )
     assert archived["status"] == "archived"
     assert fx.clients["sup_a"].get(f"/hazards/{h['id']}").status_code == 200
     r = fx.clients["sup_a"].post("/hazards", hazard_payload(fx.sites["A"]))
@@ -102,8 +113,10 @@ def test_archiving_a_site_keeps_history(fx):
 
 
 def test_template_management_is_hse_or_admin(fx):
-    body = {"title": "Fixture template", "items": [{"question": "Is the gate closed?",
-                                                    "category": "Access"}]}
+    body = {
+        "title": "Fixture template",
+        "items": [{"question": "Is the gate closed?", "category": "Access"}],
+    }
     assert fx.clients["sup_a"].post("/inspection-templates", body).status_code == 403
     assert fx.clients["hse_a"].post("/inspection-templates", body).status_code == 201
 
