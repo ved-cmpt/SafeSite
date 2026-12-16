@@ -28,11 +28,22 @@ services:
       DATABASE_URL: postgresql+psycopg://safesite:safesite@db:5432/safesite
       SESSION_SECRET: change-me-local-development-secret-only
       PUBLIC_BASE_URL: http://localhost:8000
+      # Docker's gateway forwards requests from the host.
+      FORWARDED_ALLOW_IPS: "*"
+      # Optional overrides, e.g. for the browser test suite, which opens many demo sessions.
+      RATE_LIMIT_SESSIONS_PER_HOUR: ${RATE_LIMIT_SESSIONS_PER_HOUR:-20}
+      RATE_LIMIT_WRITES_PER_MINUTE: ${RATE_LIMIT_WRITES_PER_MINUTE:-60}
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+      retries: 5
     restart: unless-stopped
 
 volumes:
