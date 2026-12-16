@@ -8,6 +8,7 @@ import { Card, EmptyState, ErrorState, Field, Input, PageHeader, Skeleton, butto
 import { SearchBox, Segments, Toolbar, useListState } from "@/features/shared/listing";
 import { api, downloadUrl } from "@/lib/api";
 import { formatDateTime, getTimeZone, localToday } from "@/lib/format";
+import { BAND_LABELS, HAZARD_CATEGORIES, INCIDENT_KINDS, PRIORITIES, STATUS_LABELS, label } from "@/lib/labels";
 import type { Report } from "@/lib/types";
 
 const REPORTS: [string, string][] = [
@@ -16,6 +17,22 @@ const REPORTS: [string, string][] = [
   ["actions", "Actions"],
   ["inspections", "Inspections"],
 ];
+
+/** The preview shows readable labels; the CSV keeps the raw values for spreadsheets. */
+const COLUMN_LABELS: Record<string, Record<string, string>> = {
+  Category: HAZARD_CATEGORIES,
+  Status: STATUS_LABELS,
+  Type: INCIDENT_KINDS,
+  Priority: PRIORITIES,
+  "Latest risk band": { ...BAND_LABELS, unassessed: "Not rated" },
+  "Rating review": { proposed: "Proposed", reviewed: "Reviewed" },
+};
+
+function displayCell(column: string | undefined, cell: unknown): string {
+  if (typeof cell === "boolean") return cell ? "Yes" : "No";
+  const map = column ? COLUMN_LABELS[column] : undefined;
+  return map && typeof cell === "string" && cell ? label(map, cell) : String(cell ?? "");
+}
 
 export default function Reports() {
   const me = useMe();
@@ -97,8 +114,8 @@ export default function Reports() {
                     {q.data.rows.map((row, i) => (
                       <tr key={i} className="border-b border-line last:border-0 hover:bg-hover">
                         {row.map((cell, j) => (
-                          <td key={j} className={j === 0 ? "ref-id px-3 py-1.5 pl-4 font-semibold" : "max-w-[280px] truncate px-3 py-1.5"} title={String(cell)}>
-                            {typeof cell === "boolean" ? (cell ? "Yes" : "No") : String(cell)}
+                          <td key={j} className={j === 0 ? "ref-id px-3 py-1.5 pl-4 font-semibold" : "max-w-[280px] truncate px-3 py-1.5"} title={displayCell(q.data.columns[j], cell)}>
+                            {displayCell(q.data.columns[j], cell)}
                           </td>
                         ))}
                       </tr>
