@@ -52,7 +52,7 @@ export function NewActionForm({ source, siteId, onDone }: { source: ActionSource
       <Field id="a-title" label="What needs to be done" required error={err.title?.message ?? fieldErr("title")}>
         <Input id="a-title" aria-invalid={Boolean(err.title)} {...form.register("title")} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field id="a-owner" label="Owner" required error={err.owner_id?.message ?? fieldErr("owner_id")}>
           <Select id="a-owner" aria-invalid={Boolean(err.owner_id)} {...form.register("owner_id")}>
             <option value="">{users.isPending ? "Loading…" : "Choose…"}</option>

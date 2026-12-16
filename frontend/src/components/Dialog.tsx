@@ -80,16 +80,18 @@ export function ConfirmDialog({
 }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const tooShort = reasonRequired && reason.trim().length < minLength;
 
   async function submit() {
     if (tooShort) {
-      setError(`Enter at least ${minLength} characters.`);
+      setFieldError(`Enter at least ${minLength} characters.`);
       return;
     }
     setBusy(true);
     setError(null);
+    setFieldError(undefined);
     try {
       await onConfirm(reason.trim());
       setReason("");
@@ -105,7 +107,10 @@ export function ConfirmDialog({
     <Modal
       open={open}
       onOpenChange={(o) => {
-        if (!o) setError(null);
+        if (!o) {
+          setError(null);
+          setFieldError(undefined);
+        }
         onOpenChange(o);
       }}
       title={title}
@@ -122,8 +127,16 @@ export function ConfirmDialog({
       <div className="space-y-3">
         {extra}
         {reasonLabel ? (
-          <Field id="confirm-reason" label={reasonLabel} required={reasonRequired} hint={reasonRequired ? `At least ${minLength} characters.` : undefined}>
-            <Textarea id="confirm-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={1000} />
+          <Field id="confirm-reason" label={reasonLabel} required={reasonRequired} hint={reasonRequired ? `At least ${minLength} characters.` : undefined} error={fieldError}>
+            <Textarea
+              id="confirm-reason"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={3}
+              maxLength={1000}
+              aria-invalid={Boolean(fieldError)}
+              aria-describedby={fieldError ? "confirm-reason-error" : reasonRequired ? "confirm-reason-hint" : undefined}
+            />
           </Field>
         ) : null}
         <InlineError message={error} />

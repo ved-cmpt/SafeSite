@@ -42,7 +42,7 @@ function ScheduleForm({ onDone }: { onDone: (i: Inspection) => void }) {
   const fe = (k: string) => (write.error && isApiError(write.error) ? write.error.fieldErrors[k] : undefined);
   return (
     <form noValidate onSubmit={form.handleSubmit((v) => write.mutate(v))} className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field id="s-site" label="Site" required error={err.site_id?.message ?? fe("site_id")}>
           <Select id="s-site" {...form.register("site_id")}>
             <option value="">Choose…</option>

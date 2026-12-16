@@ -132,7 +132,7 @@ function EditForm({ a, onDone }: { a: Action; onDone: () => void }) {
       <Field id="ed-title" label="Title" required error={fe("title")}>
         <Input id="ed-title" {...form.register("title")} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field id="ed-owner" label="Owner" required error={fe("owner_id")}>
           <Select id="ed-owner" {...form.register("owner_id")}>
             {(users.data ?? []).map((u) => (
@@ -223,6 +223,7 @@ export default function ActionDetail() {
         return (
           <>
             <RecordHeader
+              busy={q.isFetching}
               back={{ to: "/app/actions", label: "Actions" }}
               reference={a.reference}
               title={a.title}
@@ -303,7 +304,7 @@ export default function ActionDetail() {
               </Notice>
             ) : null}
 
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
               <div className="space-y-4">
                 <Card aria-labelledby="act-title">
                   <CardHeader id="act-title" title="Details" />

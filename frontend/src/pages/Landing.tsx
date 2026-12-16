@@ -75,7 +75,7 @@ export function Landing() {
 
         {/* Problem */}
         <section className="mx-auto max-w-6xl px-5 pt-16 pb-6 lg:pt-20">
-          <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.4fr]">
             <h2 className="text-2xl font-semibold tracking-tight">Spreadsheets record the problem. Nobody owns the fix.</h2>
             <div className="space-y-3 text-[15px] leading-relaxed text-muted">
               <p>

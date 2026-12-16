@@ -128,7 +128,7 @@ export default function Templates() {
       {q.isPending ? <Skeleton rows={4} /> : null}
       {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : null}
       {q.data && q.data.length === 0 ? <EmptyState title="No templates yet" /> : null}
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         {q.data?.map((t) => {
           const shownVersion = selected?.t === t.id ? selected.v : t.published_version;
           const version = t.versions.find((v) => v.version === shownVersion);

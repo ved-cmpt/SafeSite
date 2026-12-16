@@ -79,7 +79,7 @@ function AssessForm({ base, onDone }: { base: string; onDone: () => void }) {
           <span className="text-muted">Select a cell to see the score. The server calculates the final score.</span>
         )}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field id="kind" label="Assessment" required>
           <Select id="kind" {...form.register("kind")}>
             <option value="initial">Initial (before controls)</option>

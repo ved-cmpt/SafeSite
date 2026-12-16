@@ -69,7 +69,7 @@ export default function IncidentNew() {
           <Field id="title" label="Short title" required error={err.title?.message ?? fe("title")}>
             <Input id="title" aria-invalid={Boolean(err.title)} {...form.register("title")} />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field id="site_id" label="Site" required error={err.site_id?.message ?? fe("site_id")}>
               <Select id="site_id" aria-invalid={Boolean(err.site_id)} {...form.register("site_id")}>
                 <option value="">Choose…</option>

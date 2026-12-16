@@ -15,6 +15,7 @@ export function RecordHeader({
   meta,
   actions,
   printPath,
+  busy,
 }: {
   back: { to: string; label: string };
   reference: string;
@@ -23,6 +24,8 @@ export function RecordHeader({
   meta: ReactNode;
   actions?: ReactNode;
   printPath?: string;
+  /** True while the record is refetching: actions wait for the latest version. */
+  busy?: boolean;
 }) {
   return (
     <div className="mb-5">
@@ -38,14 +41,15 @@ export function RecordHeader({
           <h1 className="mt-1.5 text-xl font-semibold break-words text-ink sm:text-[22px]">{title}</h1>
           <div className="mt-1 text-[13px] text-muted">{meta}</div>
         </div>
-        <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+        <fieldset disabled={busy} aria-busy={busy || undefined} className="flex flex-wrap items-center gap-2 lg:justify-end">
+          <legend className="sr-only">Record actions</legend>
           {actions}
           {printPath ? (
             <Link to={printPath} className={buttonClass("ghost", "md")} aria-label="Print view" title="Print view">
               <Printer className="size-4" aria-hidden />
             </Link>
           ) : null}
-        </div>
+        </fieldset>
       </div>
     </div>
   );

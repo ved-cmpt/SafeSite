@@ -86,7 +86,7 @@ export default function HazardNew() {
           <Field id="title" label="What did you see?" required error={err.title?.message ?? serverField("title")}>
             <Input id="title" autoComplete="off" placeholder="e.g. Unguarded floor opening near stair 2" aria-invalid={Boolean(err.title)} aria-describedby={err.title ? "title-error" : undefined} {...form.register("title")} />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field id="site_id" label="Site" required error={err.site_id?.message ?? serverField("site_id")}>
               <Select id="site_id" aria-invalid={Boolean(err.site_id)} {...form.register("site_id")}>
                 <option value="">Choose…</option>

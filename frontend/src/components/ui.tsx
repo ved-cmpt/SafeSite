@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { AlertTriangle, Inbox, Loader2, RotateCw } from "lucide-react";
-import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { cloneElement, forwardRef, isValidElement, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { Link, type LinkProps } from "react-router";
 
 import { STATUS_LABELS, label } from "@/lib/labels";
@@ -197,7 +197,7 @@ export function Field({ id, label: text, hint, error, required, children, classN
         {text}
         {required ? <span className="text-danger" aria-hidden> *</span> : <span className="font-normal text-subtle"> (optional)</span>}
       </label>
-      {children}
+      {describe(children, hint && !error ? `${id}-hint` : error ? `${id}-error` : undefined, Boolean(error))}
       {hint && !error ? (
         <p id={`${id}-hint`} className="text-xs text-muted">
           {hint}
@@ -210,6 +210,16 @@ export function Field({ id, label: text, hint, error, required, children, classN
       ) : null}
     </div>
   );
+}
+
+/** Link a control to its visible hint or error text, and mark it invalid while an error shows. */
+function describe(child: ReactNode, describedBy: string | undefined, invalid: boolean): ReactNode {
+  if (!isValidElement<Record<string, unknown>>(child)) return child;
+  const props = child.props;
+  return cloneElement(child, {
+    "aria-describedby": describedBy ?? props["aria-describedby"],
+    "aria-invalid": invalid ? true : props["aria-invalid"],
+  });
 }
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...rest }, ref) {

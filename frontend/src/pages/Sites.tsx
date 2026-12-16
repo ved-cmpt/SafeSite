@@ -16,7 +16,7 @@ function NewSite({ onDone }: { onDone: () => void }) {
   const fe = (k: string) => (write.error && isApiError(write.error) ? write.error.fieldErrors[k] : undefined);
   return (
     <form noValidate onSubmit={form.handleSubmit((v) => write.mutate({ ...v, code: v.code.toUpperCase() }))} className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-[120px_1fr]">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[120px_1fr]">
         <Field id="code" label="Code" required hint="2–8 letters or digits" error={fe("code")}>
           <Input id="code" className="uppercase" maxLength={8} {...form.register("code")} />
         </Field>
@@ -63,7 +63,7 @@ export default function Sites() {
       />
       {q.isPending ? <Skeleton rows={4} /> : null}
       {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : null}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {q.data?.map((s) => (
           <Card key={s.id} className="p-4">
             <div className="flex items-start justify-between gap-3">

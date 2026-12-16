@@ -55,6 +55,7 @@ export default function IncidentDetail() {
         return (
           <>
             <RecordHeader
+              busy={q.isFetching}
               back={{ to: "/app/incidents", label: "Incidents" }}
               reference={i.reference}
               title={i.title}
@@ -78,6 +79,9 @@ export default function IncidentDetail() {
                   allowed={i.allowed_transitions}
                   primary={["submit", "start_review", "start_investigation", "require_action", "request_verification", "close"]}
                   specs={{
+                    start_review: { success: "Review started" },
+                    start_investigation: { success: "Investigation started" },
+                    require_action: { success: "Marked as action required. Add corrective actions below." },
                     mark_no_action_required: { reason: { label: "Why no corrective action is needed", min: 20 }, success: "Sent to verification without actions" },
                     close: { confirm: "Closing requires every required action to be verified or cancelled.", reason: { label: "Closure note", required: false }, success: `${i.reference} closed` },
                     void: { reason: { label: "Why void this report?" }, tone: "danger" },
@@ -88,7 +92,7 @@ export default function IncidentDetail() {
               }
             />
             {i.no_action_rationale ? <Notice tone="info">No corrective action required: {i.no_action_rationale}</Notice> : null}
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
               <div className="space-y-4">
                 <Card aria-labelledby="report-title">
                   <CardHeader id="report-title" title={<span className="inline-flex items-center gap-2">Original report {i.status !== "draft" ? <Lock className="size-3.5 text-muted" aria-label="Locked after submission" /> : null}</span>} />

@@ -229,6 +229,7 @@ export default function InspectionDetail() {
         return (
           <>
             <RecordHeader
+              busy={q.isFetching}
               back={{ to: "/app/inspections", label: "Inspections" }}
               reference={ins.reference}
               title={`${ins.template.name} · ${ins.area}`}
@@ -257,7 +258,7 @@ export default function InspectionDetail() {
             {ins.status === "in_progress" && s.required_unanswered > 0 ? <Notice tone="info">{s.required_unanswered} required items still need an answer before you can submit.</Notice> : null}
             {ins.status === "submitted" && s.open_findings > 0 ? <Notice>{s.open_findings} failed items need an action, a linked hazard or an HSE disposition before review.</Notice> : null}
 
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
               <div className="space-y-4">
                 {categories.map((cat) => (
                   <Card key={cat} aria-labelledby={`cat-${cat}`}>

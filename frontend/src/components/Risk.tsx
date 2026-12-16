@@ -63,7 +63,7 @@ export function RiskChip({ band, score, pending, size = "md" }: { band: Band | n
     >
       <RiskShape band={band} />
       {BAND_LABELS[band]}
-      {score !== undefined ? <span className="font-mono font-medium opacity-80">{score}</span> : null}
+      {score !== undefined ? <span className="font-mono font-medium">{score}</span> : null}
       {pending ? <span className="font-normal">· needs review</span> : null}
     </span>
   );

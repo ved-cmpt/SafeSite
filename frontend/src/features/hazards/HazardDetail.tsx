@@ -31,7 +31,7 @@ function EditHazard({ h, onDone }: { h: Hazard; onDone: () => void }) {
       <Field id="e-title" label="Title" required error={fe("title")}>
         <Input id="e-title" {...form.register("title")} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field id="e-cat" label="Category" required>
           <Select id="e-cat" {...form.register("category")}>
             {Object.entries(HAZARD_CATEGORIES).map(([v, t]) => (
@@ -78,6 +78,7 @@ export default function HazardDetail() {
         return (
           <>
             <RecordHeader
+              busy={q.isFetching}
               back={{ to: "/app/hazards", label: "Hazards" }}
               reference={h.reference}
               title={h.title}
@@ -124,7 +125,7 @@ export default function HazardDetail() {
             {h.status === "closed" && h.closure_reason ? <Notice tone="info">Closed: {h.closure_reason}</Notice> : null}
             {(h.status === "voided" || h.status === "monitored") && h.status_reason ? <Notice tone="info">{h.status === "voided" ? "Voided" : "Monitoring"}: {h.status_reason}</Notice> : null}
 
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
               <div className="space-y-4">
                 <Card aria-labelledby="details-title">
                   <CardHeader id="details-title" title="Report" />

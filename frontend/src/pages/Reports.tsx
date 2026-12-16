@@ -76,7 +76,12 @@ export default function Reports() {
             {q.data.rows.length === 0 ? (
               <EmptyState title="No rows for these filters" />
             ) : (
-              <div className={q.isPlaceholderData ? "overflow-x-auto opacity-60" : "overflow-x-auto"}>
+              <div
+                className={q.isPlaceholderData ? "overflow-x-auto opacity-60" : "overflow-x-auto"}
+                tabIndex={0}
+                role="region"
+                aria-label={`${q.data.title} table, scrolls horizontally`}
+              >
                 <table className="w-full text-left text-[12.5px] whitespace-nowrap">
                   <caption className="sr-only">{q.data.title}</caption>
                   <thead>
