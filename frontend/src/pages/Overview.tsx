@@ -65,14 +65,14 @@ function Analytics() {
 
   return (
     <div className={clsx("space-y-4", q.isPlaceholderData && "opacity-70")}>
-      <Card className="flex flex-col gap-3 p-3 sm:flex-row sm:items-end">
+      <Card className="grid grid-cols-2 gap-3 p-3 sm:flex sm:flex-row sm:items-end">
         <Field id="d-from" label="From" required className="sm:w-40">
           <Input id="d-from" type="date" value={from} max={to} onChange={(e) => e.target.value && setFrom(e.target.value)} />
         </Field>
         <Field id="d-to" label="To (inclusive)" required className="sm:w-40">
           <Input id="d-to" type="date" value={to} min={from} onChange={(e) => e.target.value && setTo(e.target.value)} />
         </Field>
-        <Field id="d-cat" label="Hazard category" className="sm:w-48">
+        <Field id="d-cat" label="Hazard category" className="col-span-2 sm:w-48">
           <Select id="d-cat" value={category} onChange={(e) => setCategory(e.target.value)}>
             <option value="">All categories</option>
             {Object.entries(HAZARD_CATEGORIES).map(([v, t]) => (
@@ -82,7 +82,7 @@ function Analytics() {
             ))}
           </Select>
         </Field>
-        <p className="text-xs text-muted sm:ml-auto sm:pb-2">Dates in {d.filters.timezone.replace("_", " ")} · backlog figures are as of now</p>
+        <p className="col-span-2 text-xs text-muted sm:ml-auto sm:pb-2">Dates in {d.filters.timezone.replace("_", " ")} · backlog figures are as of now</p>
       </Card>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -103,7 +103,7 @@ function Analytics() {
         />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <ChartCard
           title="Incidents and near misses by week"
           subtitle={`${d.period.incidents_reported} reported, ${d.period.near_misses} near misses · by date occurred`}
@@ -116,7 +116,7 @@ function Analytics() {
           table={{ columns: ["Week of", "Incidents", "Near misses"], rows: incidents.map((w) => [w.week, w.Incidents, w["Near misses"]]) }}
         >
           <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={incidents} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
+            <BarChart accessibilityLayer={false} data={incidents} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
               <CartesianGrid vertical={false} stroke={AXIS.grid} />
               <XAxis dataKey="week" tick={tick} tickLine={false} axisLine={{ stroke: AXIS.grid }} interval="preserveStartEnd" minTickGap={18} />
               <YAxis allowDecimals={false} tick={tick} tickLine={false} axisLine={false} />
@@ -160,7 +160,7 @@ function Analytics() {
             <p className="px-3 py-10 text-center text-[13px] text-muted">No hazards reported in this period.</p>
           ) : (
             <ResponsiveContainer width="100%" height={Math.max(140, categories.length * 30 + 20)}>
-              <BarChart data={categories} layout="vertical" margin={{ top: 4, right: 24, bottom: 0, left: 8 }}>
+              <BarChart accessibilityLayer={false} data={categories} layout="vertical" margin={{ top: 4, right: 24, bottom: 0, left: 8 }}>
                 <CartesianGrid horizontal={false} stroke={AXIS.grid} />
                 <XAxis type="number" allowDecimals={false} tick={tick} tickLine={false} axisLine={false} />
                 <YAxis type="category" dataKey="name" width={92} tick={{ ...tick, fill: "#1e2a3b" }} tickLine={false} axisLine={false} />
@@ -173,7 +173,7 @@ function Analytics() {
 
         <ChartCard title="Open action aging" subtitle="Days since the action was created, open actions only" table={{ columns: ["Age", "Actions"], rows: d.action_aging.map((a) => [a.bucket, a.count]) }}>
           <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={d.action_aging} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
+            <BarChart accessibilityLayer={false} data={d.action_aging} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
               <CartesianGrid vertical={false} stroke={AXIS.grid} />
               <XAxis dataKey="bucket" tick={tick} tickLine={false} axisLine={{ stroke: AXIS.grid }} />
               <YAxis allowDecimals={false} tick={tick} tickLine={false} axisLine={false} />
@@ -224,7 +224,7 @@ function WorkerHome() {
   const actions = useQuery({ queryKey: ["actions", "mine-open", siteId], queryFn: () => api<Page<Action>>("/actions", { query: { mine: true, status: "open", sort: "due_date", site_id: siteId } }) });
   const reports = useQuery({ queryKey: ["hazards", "mine", siteId], queryFn: () => api<Page<Hazard>>("/hazards", { query: { mine: true, page_size: 5, status: "", site_id: siteId } }) });
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card aria-labelledby="my-actions">
         <CardHeader id="my-actions" title="My open actions" actions={<Link to="/app/actions" className="text-[13px] text-link hover:underline">All</Link>} />
         {actions.isPending ? <Skeleton rows={3} /> : null}

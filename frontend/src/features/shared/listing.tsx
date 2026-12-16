@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Search, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 
@@ -99,10 +99,29 @@ export function Segments({ value, onChange, options, label }: { value: string; o
   );
 }
 
-export function Toolbar({ children, onClear, active }: { children: ReactNode; onClear?: () => void; active?: boolean }) {
+/** Filter bar. On phones, secondary filters (`more`) fold behind a toggle. */
+export function Toolbar({ children, more, onClear, active }: { children: ReactNode; more?: ReactNode; onClear?: () => void; active?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const panel = useId();
   return (
     <div className="flex flex-col gap-2 border-b border-line p-3 sm:flex-row sm:flex-wrap sm:items-center">
       {children}
+      {more ? (
+        <>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panel}
+            onClick={() => setOpen((v) => !v)}
+            className="inline-flex h-9 items-center gap-1.5 self-start rounded-md border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink sm:hidden"
+          >
+            <SlidersHorizontal className="size-4" aria-hidden /> Filters{active ? " · on" : ""}
+          </button>
+          <div id={panel} className={clsx("flex-col gap-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center", open ? "flex" : "hidden")}>
+            {more}
+          </div>
+        </>
+      ) : null}
       {active && onClear ? (
         <button type="button" onClick={onClear} className="inline-flex items-center gap-1 self-start rounded px-1.5 py-1 text-[13px] text-muted hover:text-ink sm:self-auto">
           <X className="size-3.5" aria-hidden /> Clear filters

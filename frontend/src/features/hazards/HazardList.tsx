@@ -40,7 +40,7 @@ export default function HazardList() {
               </a>
             ) : null}
             {me.permissions.report ? (
-              <LinkButton to="/app/hazards/new" variant="primary">
+              <LinkButton to="/app/hazards/new" variant="primary" className="max-md:hidden">
                 <Plus className="size-4" aria-hidden /> Report hazard
               </LinkButton>
             ) : null}
@@ -48,7 +48,23 @@ export default function HazardList() {
         }
       />
       <Card>
-        <Toolbar active={filtered} onClear={() => list.set({ q: null, category: null, risk_band: null, mine: null })}>
+        <Toolbar
+          active={filtered}
+          onClear={() => list.set({ q: null, category: null, risk_band: null, mine: null })}
+          more={
+            <>
+              <FilterSelect label="Category" value={list.get("category")} onChange={(v) => list.set({ category: v })} options={Object.entries(HAZARD_CATEGORIES)} />
+              <FilterSelect label="Risk" value={list.get("risk_band")} onChange={(v) => list.set({ risk_band: v })} options={[...Object.entries(BAND_LABELS), ["unassessed", "Not rated"]]} />
+              <FilterSelect
+                label="Stage"
+                value={STATUSES.includes(status) ? status : ""}
+                onChange={(v) => list.set({ status: v || "open" })}
+                options={STATUSES.map((s) => [s, label(STATUS_LABELS, s)])}
+                allLabel="Any"
+              />
+            </>
+          }
+        >
           <div className="-mx-1 overflow-x-auto px-1">
             <Segments
               label="Status"
@@ -62,15 +78,6 @@ export default function HazardList() {
             />
           </div>
           <SearchBox value={list.get("q")} onChange={(v) => list.set({ q: v })} placeholder="Search reference, title, location" />
-          <FilterSelect label="Category" value={list.get("category")} onChange={(v) => list.set({ category: v })} options={Object.entries(HAZARD_CATEGORIES)} />
-          <FilterSelect label="Risk" value={list.get("risk_band")} onChange={(v) => list.set({ risk_band: v })} options={[...Object.entries(BAND_LABELS), ["unassessed", "Not rated"]]} />
-          <FilterSelect
-            label="Stage"
-            value={STATUSES.includes(status) ? status : ""}
-            onChange={(v) => list.set({ status: v || "open" })}
-            options={STATUSES.map((s) => [s, label(STATUS_LABELS, s)])}
-            allLabel="Any"
-          />
         </Toolbar>
         {q.isPending ? <Skeleton rows={8} /> : null}
         {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : null}

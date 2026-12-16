@@ -137,10 +137,10 @@ function ProfileMenu({ collapsed }: { collapsed?: boolean }) {
               "flex w-full items-center gap-2.5 rounded-md p-2 text-left text-white hover:bg-navy-800",
               collapsed && "justify-center",
             )}
-            aria-label={`Signed in as ${me.user.display_name}, ${me.user.role_label}. Switch demo persona`}
             data-testid="persona-switcher"
           >
             <Avatar name={me.user.display_name} />
+            {collapsed ? <span className="sr-only">{me.user.display_name}, {me.user.role_label}</span> : null}
             {!collapsed ? (
               <>
                 <span className="min-w-0 flex-1">
@@ -150,6 +150,7 @@ function ProfileMenu({ collapsed }: { collapsed?: boolean }) {
                 <ChevronsUpDown className="size-4 text-navy-300" aria-hidden />
               </>
             ) : null}
+            <span className="sr-only">. Switch demo persona</span>
           </button>
         </Dropdown.Trigger>
         <Dropdown.Portal>
@@ -390,7 +391,8 @@ function Bell_({ compact }: { compact?: boolean }) {
 
 function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const location = useLocation();
-  useEffect(() => onClose(), [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Close on any navigation, including re-navigating to the same path (e.g. after a persona switch).
+  useEffect(() => onClose(), [location.key]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
@@ -512,7 +514,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
               </button>
               <Bell_ />
               {me.permissions.report ? (
-                <Link to="/app/hazards/new" className={buttonClass("primary", "md", "ml-1 hidden md:inline-flex")}>
+                <Link to="/app/hazards/new" className={buttonClass("primary", "md", "ml-1 max-md:hidden")}>
                   <Plus className="size-4" aria-hidden /> Report hazard
                 </Link>
               ) : null}

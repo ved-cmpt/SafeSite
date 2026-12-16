@@ -26,7 +26,7 @@ export function DueCell({ a }: { a: Pick<Action, "due_date" | "is_overdue" | "da
 const VIEWS: [string, string][] = [
   ["open", "Open"],
   ["overdue", "Overdue"],
-  ["submitted", "Awaiting verification"],
+  ["submitted", "To verify"],
   ["terminal", "Done"],
   ["all", "All"],
 ];
@@ -59,28 +59,35 @@ export default function ActionList() {
         }
       />
       <Card>
-        <Toolbar active={filtered} onClear={() => list.set({ q: null, priority: null, source_type: null, mine: null })}>
+        <Toolbar
+          active={filtered}
+          onClear={() => list.set({ q: null, priority: null, source_type: null, mine: null })}
+          more={
+            <>
+              <FilterSelect label="Priority" value={list.get("priority")} onChange={(v) => list.set({ priority: v })} options={Object.entries(PRIORITIES)} />
+              <FilterSelect
+                label="Source"
+                value={list.get("source_type")}
+                onChange={(v) => list.set({ source_type: v })}
+                options={[
+                  ["hazard", "Hazard"],
+                  ["incident", "Incident"],
+                  ["inspection", "Inspection"],
+                ]}
+              />
+              {!isWorker ? (
+                <label className="flex items-center gap-2 text-[13px] text-ink">
+                  <input type="checkbox" className="size-4 accent-navy-900" checked={list.get("mine") === "true"} onChange={(e) => list.set({ mine: e.target.checked ? "true" : null })} />
+                  Assigned to me
+                </label>
+              ) : null}
+            </>
+          }
+        >
           <div className="-mx-1 overflow-x-auto px-1">
             <Segments label="View" value={list.get("status") ? "" : view} onChange={(v) => list.set({ view: v, status: null })} options={VIEWS} />
           </div>
           <SearchBox value={list.get("q")} onChange={(v) => list.set({ q: v })} placeholder="Search reference or title" />
-          <FilterSelect label="Priority" value={list.get("priority")} onChange={(v) => list.set({ priority: v })} options={Object.entries(PRIORITIES)} />
-          <FilterSelect
-            label="Source"
-            value={list.get("source_type")}
-            onChange={(v) => list.set({ source_type: v })}
-            options={[
-              ["hazard", "Hazard"],
-              ["incident", "Incident"],
-              ["inspection", "Inspection"],
-            ]}
-          />
-          {!isWorker ? (
-            <label className="flex items-center gap-2 text-[13px] text-ink">
-              <input type="checkbox" className="size-4 accent-navy-900" checked={list.get("mine") === "true"} onChange={(e) => list.set({ mine: e.target.checked ? "true" : null })} />
-              Assigned to me
-            </label>
-          ) : null}
         </Toolbar>
         {q.isPending ? <Skeleton rows={8} /> : null}
         {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : null}
