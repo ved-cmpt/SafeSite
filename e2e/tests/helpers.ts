@@ -23,7 +23,12 @@ export async function switchPersona(page: Page, name: string) {
   if (viewport && viewport.width < 768) {
     await page.getByRole("button", { name: "More" }).click();
   }
-  await page.getByTestId("persona-switcher").filter({ visible: true }).click();
+  const switcher = page.getByTestId("persona-switcher").filter({ visible: true });
+  if ((await switcher.textContent())?.includes(name)) {
+    if (viewport && viewport.width < 768) await page.keyboard.press("Escape");
+    return; // already this persona
+  }
+  await switcher.click();
   await page.getByRole("menuitem", { name: new RegExp(name) }).click();
   await expectToast(page, `Now viewing as ${name}`);
 }
