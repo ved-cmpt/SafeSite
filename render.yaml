@@ -1,0 +1,32 @@
+# Render Blueprint for a $0 deployment: one free Docker web service.
+# The database is an external free PostgreSQL (see docs/DEPLOYMENT.md); Render's own
+# free PostgreSQL is deleted 30 days after creation, so it is deliberately not used.
+services:
+  - type: web
+    name: safesite
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Liveness only: does not touch the database, so a sleeping database cannot fail it.
+    healthCheckPath: /api/v1/health/live
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # paste the pooled connection string from the database provider
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: PUBLIC_BASE_URL
+        sync: false # e.g. https://safesite.onrender.com
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: RUN_RELEASE_ON_START
+        value: "true"
+      - key: SEED_BASELINE
+        value: "true"
+      - key: LOG_LEVEL
+        value: INFO
