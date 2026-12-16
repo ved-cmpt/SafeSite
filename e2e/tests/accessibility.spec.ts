@@ -18,16 +18,30 @@ test("core app pages have no serious accessibility violations", async ({ page })
   }
   // Detail pages and an open dialog.
   await page.goto("/app/hazards");
-  await page.getByRole("link", { name: /HAZ-/ }).first().click();
+  await page.getByRole("row").filter({ hasText: /Under review|Action required/ }).getByRole("link", { name: /HAZ-/ }).first().click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.waitForLoadState("networkidle");
   await expectAccessible(page, "hazard detail");
+  await page.getByRole("button", { name: "Rate risk" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expectAccessible(page, "risk rating dialog with matrix");
+  await page.keyboard.press("Escape");
   await page.goto("/app/inspections?status=");
   await page.getByRole("link", { name: /INS-/ }).first().click();
   await page.waitForLoadState("networkidle");
   await expectAccessible(page, "inspection detail");
 
   await switchPersona(page, PERSONAS.admin);
+  for (const [list, name] of [
+    ["/app/actions?view=submitted", "action detail"],
+    ["/app/incidents?status=", "incident detail"],
+  ] as const) {
+    await page.goto(list);
+    await page.getByRole("table").getByRole("link").first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await expectAccessible(page, name);
+  }
   await page.goto("/app/users");
   await page.waitForLoadState("networkidle");
   await expectAccessible(page, "people");
