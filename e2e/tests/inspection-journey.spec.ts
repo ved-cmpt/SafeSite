@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 import { PERSONAS, expectToast, startDemo, switchPersona } from "./helpers";
 
-/** Spec journey 2: scheduled inspection → findings → linked action → HSE review. */
-test("inspection with a failed item needs a disposition before HSE review", async ({ page }) => {
+/** Spec journey 2: inspection failure → linked action → verification → inspection closure. */
+test("failed inspection item gets a verified action before the inspection closes", async ({ page }) => {
   await startDemo(page);
   await switchPersona(page, PERSONAS.supervisor);
   await page.getByRole("link", { name: "Inspections" }).first().click();
@@ -58,4 +58,31 @@ test("inspection with a failed item needs a disposition before HSE review", asyn
   await page.getByRole("button", { name: "Mark reviewed" }).click();
   await expectToast(page, "Inspection reviewed");
   await expect(page.getByText("Reviewed", { exact: true }).first()).toBeVisible();
+
+  // Closure waits for the linked action.
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await expectToast(page, /not verified yet/);
+
+  // The supervisor who owns the action completes it...
+  await page.getByRole("link", { name: /Fit mid-rails on bays 3 and 4/ }).click();
+  const actionUrl = page.url();
+  await switchPersona(page, PERSONAS.supervisor);
+  await page.goto(actionUrl);
+  await page.getByRole("button", { name: "Start work" }).click();
+  await expectToast(page, "Action started");
+  await page.getByRole("button", { name: "Submit for verification" }).click();
+  await page.getByRole("dialog").getByLabel("What was done").fill("Mid-rails fitted on bays 3 and 4; scaffold tag updated.");
+  await page.getByRole("dialog").getByRole("button", { name: "Submit for verification" }).click();
+  await expectToast(page, /sent for verification/);
+
+  // ...an HSE coordinator verifies it, and the inspection can close.
+  await switchPersona(page, PERSONAS.hse);
+  await page.goto(actionUrl);
+  await page.getByRole("button", { name: "Verify" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Verify" }).click();
+  await expectToast(page, /verified/);
+  await page.goto(inspectionUrl);
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await expectToast(page, /closed/);
+  await expect(page.getByText("Closed", { exact: true }).first()).toBeVisible();
 });
