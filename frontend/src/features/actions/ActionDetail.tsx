@@ -309,7 +309,7 @@ export default function ActionDetail() {
                 <Card aria-labelledby="act-title">
                   <CardHeader id="act-title" title="Details" />
                   <div className="space-y-4 p-4">
-                    <Prose>{a.description}</Prose>
+                    {a.description ? <Prose>{a.description}</Prose> : <p className="text-[13px] text-muted">No further description.</p>}
                     <KeyValue
                       items={[
                         ["Owner", a.owner.name],

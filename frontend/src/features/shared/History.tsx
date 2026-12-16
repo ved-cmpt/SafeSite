@@ -37,7 +37,7 @@ export function AuditTimeline({ type, id }: { type: string; id: string }) {
               <span aria-hidden className="relative mt-1.5 size-[11px] shrink-0 rounded-full border-2 border-navy-600 bg-surface" />
               <div className="min-w-0">
                 <p className="text-[13px] text-ink">
-                  <span className="font-medium">{label(AUDIT_ACTIONS, e.action)}</span> <span className="text-muted">by {e.actor}</span>
+                  <span className="font-medium">{type === "action" && e.action === "created" ? "Assigned" : label(AUDIT_ACTIONS, e.action)}</span> <span className="text-muted">by {e.actor}</span>
                 </p>
                 {describeChange(e.before, e.after) ? <p className="text-xs text-muted">{describeChange(e.before, e.after)}</p> : null}
                 {e.reason ? <p className="mt-0.5 text-xs text-ink">“{e.reason}”</p> : null}
