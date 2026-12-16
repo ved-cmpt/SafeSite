@@ -12,7 +12,7 @@ SafeSite is a construction-oriented health, safety and environment (HSE) applica
 
 - SafeSite is a demonstration product, not a certified safety management system, an emergency reporting service, or a determination of legal compliance.
 - All organizations, workers and sites are fictional. No real incident records, medical information, personal identifiers or proprietary documents.
-- A demo disclaimer appears on the landing page and inside the application. In a real emergency, follow your employer's emergency procedures and contact emergency services; the demo does not monitor emergencies.
+- A demo disclaimer appears on the landing page and inside the application. In a real emergency, follow your site's emergency procedures and contact emergency services; the demo does not monitor emergencies.
 - The 5×5 risk matrix is illustrative, not an authoritative risk assessment method. The system never automates safety-critical decisions or implies whether work may proceed.
 
 ## 2. Scope and success criteria
