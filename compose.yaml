@@ -1,0 +1,39 @@
+name: safesite
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: safesite
+      POSTGRES_PASSWORD: safesite
+      POSTGRES_DB: safesite
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./infra/db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U safesite -d safesite"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://safesite:safesite@db:5432/safesite
+      SESSION_SECRET: change-me-local-development-secret-only
+      PUBLIC_BASE_URL: http://localhost:8000
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:
