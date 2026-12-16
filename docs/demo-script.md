@@ -83,7 +83,7 @@ shown on the record and in its history.
 
 - **Two browsers:** start a demo in a normal window and in a private window. Records created
   in one never appear in the other; opening one window's record URL in the other returns
-  *Not found*.
+  *Page not found*.
 - **Phone:** the bottom bar has a central **Report a hazard** button; lists become cards;
   filters fold behind **Filters**.
 - **Keyboard:** `/` focuses search; every control is reachable with Tab and shows a focus ring.
