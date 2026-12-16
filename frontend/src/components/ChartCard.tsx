@@ -29,8 +29,8 @@ export function ChartCard({ title, subtitle, table, children, legend }: { title:
           aria-pressed={asTable}
         >
           {asTable ? <BarChart3 className="size-3.5" aria-hidden /> : <Table2 className="size-3.5" aria-hidden />}
-          {asTable ? "Chart" : "Table"}
-          <span className="sr-only"> view of {title}</span>
+          {asTable ? "Chart" : "Table"}{" "}
+          <span className="sr-only">view of {title}</span>
         </button>
       </div>
       {legend && !asTable ? <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 pt-2 text-xs text-ink">{legend}</div> : null}

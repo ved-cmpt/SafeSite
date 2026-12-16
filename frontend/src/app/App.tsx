@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense, type ReactNode } from "react";
-import { createBrowserRouter, RouterProvider } from "react-router";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 
 import { AppRoot } from "@/app/AppRoot";
 import { ToastProvider } from "@/app/toast";
@@ -39,6 +39,7 @@ const router = createBrowserRouter([
     element: <AppRoot />,
     children: [
       { index: true, element: page(<Overview />) },
+      { path: "dashboard", element: <Navigate to="/app" replace /> },
       { path: "hazards", element: page(<HazardList />) },
       { path: "hazards/new", element: page(<HazardNew />) },
       { path: "hazards/:id", element: page(<HazardDetail />) },

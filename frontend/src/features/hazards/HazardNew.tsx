@@ -72,7 +72,7 @@ export default function HazardNew() {
         <ChevronLeft className="size-4" aria-hidden /> Hazards
       </Link>
       <h1 className="text-xl font-semibold text-ink">Report a hazard</h1>
-      <p className="mt-1 text-[13px] text-muted">Only the title, site, category and time are required. If anyone is in immediate danger, stop work and call for help first.</p>
+      <p className="mt-1 text-[13px] text-muted">Title, site, category, a short description and the time are required. If anyone is in immediate danger, stop work and call for help first.</p>
 
       <form
         noValidate

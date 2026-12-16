@@ -49,7 +49,7 @@ export default function ActionList() {
     <>
       <PageHeader
         title={isWorker ? "My actions" : "Corrective actions"}
-        meta={q.data ? `${q.data.total} actions` : " "}
+        meta={q.data ? `${q.data.total} ${q.data.total === 1 ? "action" : "actions"}` : " "}
         actions={
           me.permissions.export ? (
             <a href={downloadUrl("/exports/actions", query)} className={buttonClass("secondary")} download>
