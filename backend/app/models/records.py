@@ -329,9 +329,7 @@ class InspectionAnswer(Base):
         UniqueConstraint("workspace_id", "id", name="uq_inspection_answers_workspace_id_id"),
         UniqueConstraint("inspection_id", "item_id", name="uq_inspection_answers_inspection_item"),
         CheckConstraint(_in("result", ANSWER_RESULTS), name="result_valid"),
-        CheckConstraint(
-            "result = 'pass' OR length(trim(notes)) > 0", name="fail_na_require_notes"
-        ),
+        CheckConstraint("result = 'pass' OR length(trim(notes)) > 0", name="fail_na_require_notes"),
         ForeignKeyConstraint(
             ["workspace_id", "inspection_id"],
             ["inspections.workspace_id", "inspections.id"],
@@ -465,11 +463,13 @@ class Evidence(Base):
             name="exactly_one_parent",
         ),
         ForeignKeyConstraint(
-            ["workspace_id", "hazard_id"], ["hazards.workspace_id", "hazards.id"],
+            ["workspace_id", "hazard_id"],
+            ["hazards.workspace_id", "hazards.id"],
             name="fk_evidence_hazard_same_workspace",
         ),
         ForeignKeyConstraint(
-            ["workspace_id", "incident_id"], ["incidents.workspace_id", "incidents.id"],
+            ["workspace_id", "incident_id"],
+            ["incidents.workspace_id", "incidents.id"],
             name="fk_evidence_incident_same_workspace",
         ),
         ForeignKeyConstraint(
@@ -567,4 +567,3 @@ class AuditEvent(Base):
     reason: Mapped[str] = mapped_column(Text, nullable=False, default="")
     request_id: Mapped[str] = mapped_column(String(64), nullable=False, default="")
     created_at: Mapped[datetime] = created_at_col()
-
