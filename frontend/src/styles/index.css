@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/* SafeSite design tokens. Values were checked for WCAG AA contrast; see docs/design.md. */
+@theme {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-navy-950: #0a1322;
+  --color-navy-900: #0f1b2d;
+  --color-navy-800: #17263d;
+  --color-navy-700: #22344f;
+  --color-navy-600: #34486a;
+  --color-navy-300: #a9b6ca;
+  --color-navy-200: #cdd5e1;
+
+  --color-ink: #1e2a3b;
+  --color-muted: #566275;
+  --color-subtle: #6b7686;
+  --color-canvas: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-line: #e2e6ec;
+  --color-line-strong: #cfd5de;
+  --color-hover: #eef1f5;
+
+  --color-signal: #f2b705;
+  --color-signal-hover: #dea700;
+  --color-signal-soft: #fff6d6;
+
+  --color-focus: #1d4ed8;
+  --color-link: #1d4fbf;
+
+  --color-risk-low: #1b6e46;
+  --color-risk-low-bg: #e5f3eb;
+  --color-risk-moderate: #855d00;
+  --color-risk-moderate-bg: #fdf3d3;
+  --color-risk-high: #b04506;
+  --color-risk-high-bg: #fdebdc;
+  --color-risk-critical: #b42318;
+  --color-risk-critical-bg: #fde7e5;
+
+  --color-ok: #1b6e46;
+  --color-ok-bg: #e5f3eb;
+  --color-warn: #855d00;
+  --color-warn-bg: #fdf3d3;
+  --color-danger: #b42318;
+  --color-danger-bg: #fde7e5;
+  --color-info: #1d4fbf;
+  --color-info-bg: #e7eefc;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  --shadow-card: 0 1px 2px rgb(15 27 45 / 0.06);
+  --shadow-pop: 0 8px 24px rgb(15 27 45 / 0.16);
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-canvas);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-signal);
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.01em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .ref-id {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: -0.01em;
+  }
+  .hazard-stripe {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--color-signal) 0 10px,
+      var(--color-navy-900) 10px 20px
+    );
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}
