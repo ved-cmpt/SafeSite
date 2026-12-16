@@ -12,7 +12,8 @@ from app.core.config import get_settings
 from app.db.base import Base
 
 config = context.config
-if config.config_file_name is not None:
+# The release step keeps the application's structured logging instead of alembic.ini's.
+if config.config_file_name is not None and config.attributes.get("configure_logger", True):
     fileConfig(config.config_file_name)
 
 config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))

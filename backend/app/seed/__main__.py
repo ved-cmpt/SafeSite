@@ -18,6 +18,16 @@ from app.seed.builder import seed_workspace
 BASELINE_NAME = "Baseline reference workspace (fictional)"
 
 
+def baseline_exists() -> bool:
+    with get_sessionmaker()() as db:
+        found = db.scalar(
+            select(Workspace.id).where(
+                Workspace.is_demo.is_(False), Workspace.name == BASELINE_NAME
+            )
+        )
+    return found is not None
+
+
 def main() -> int:
     with get_sessionmaker()() as db:
         db.execute(
