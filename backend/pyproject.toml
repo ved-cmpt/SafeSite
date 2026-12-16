@@ -50,4 +50,8 @@ disallow_incomplete_defs = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
-filterwarnings = ["error::sqlalchemy.exc.SAWarning"]
+filterwarnings = [
+  "error::sqlalchemy.exc.SAWarning",
+  "error::sqlalchemy.exc.SADeprecationWarning",
+  "ignore:Using `httpx` with `starlette.testclient`",
+]

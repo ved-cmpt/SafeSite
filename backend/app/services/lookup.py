@@ -6,6 +6,7 @@ import uuid
 from collections.abc import Sequence
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import distinct_on
 
 from app.models import CorrectiveAction, RiskAssessment, Site, User
 from app.schemas.common import Ref
@@ -45,7 +46,7 @@ def latest_risks(ctx: Ctx, ids: Sequence[uuid.UUID], column: str) -> dict[uuid.U
         select(RiskAssessment)
         .where(RiskAssessment.workspace_id == ctx.ws_id, col.in_(list(ids)))
         .order_by(col, RiskAssessment.created_at.desc(), RiskAssessment.id)
-        .distinct(col)
+        .ext(distinct_on(col))
     )
     out: dict[uuid.UUID, RiskSummary] = {}
     for r in rows:

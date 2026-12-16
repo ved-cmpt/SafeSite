@@ -151,7 +151,7 @@ def build(
     kind_sub = inc_period.subquery()
     for kind, n in ctx.db.execute(
         select(kind_sub.c.kind, func.count()).group_by(kind_sub.c.kind)
-    ).tuples():
+    ).all():
         incidents_by_kind[kind] = int(n)
 
     acts_created = act_all.where(
@@ -174,7 +174,7 @@ def build(
             select(InspectionAnswer.result, func.count())
             .where(InspectionAnswer.inspection_id.in_(ins_scope))
             .group_by(InspectionAnswer.result)
-        ).tuples()
+        ).all()
     )
     passed, failed, na = (int(answer_counts.get(k, 0)) for k in ("pass", "fail", "na"))
 
@@ -193,7 +193,7 @@ def build(
             )
             .select_from(hz_sub)
             .group_by("band")
-        ).tuples()
+        ).all()
     )
     risk_distribution = [
         {"band": b, "count": int(risk_rows.get(b, 0))}
@@ -208,7 +208,7 @@ def build(
         select(_week(inc_sub.c.occurred_at, f.tz).label("w"), inc_sub.c.kind, func.count())
         .group_by("w", inc_sub.c.kind)
         .order_by("w")
-    ).tuples():
+    ).all():
         key = week.date().isoformat()
         weekly_inc.setdefault(key, dict.fromkeys(INCIDENT_KINDS, 0))[kind] = int(n)
     hz_sub2 = hz_period.subquery()
@@ -218,7 +218,7 @@ def build(
         select(_week(hz_sub2.c.observed_at, f.tz).label("w"), hz_sub2.c.category, func.count())
         .group_by("w", hz_sub2.c.category)
         .order_by("w")
-    ).tuples():
+    ).all():
         key = week.date().isoformat()
         weekly_hz.setdefault(key, dict.fromkeys(HAZARD_CATEGORIES, 0))[cat] = int(n)
         category_totals[cat] += int(n)
@@ -238,7 +238,7 @@ def build(
         .where(Inspection.id.in_(ins_scope))
         .group_by(Inspection.reference, Inspection.id)
         .order_by(Inspection.reference)
-    ).tuples():
+    ).all():
         outcomes.append(
             {
                 "reference": ref,
@@ -256,10 +256,10 @@ def build(
         select(
             open_sub.c.site_id, func.count(), func.count().filter(open_sub.c.due_date < today)
         ).group_by(open_sub.c.site_id)
-    ).tuples():
+    ).all():
         by_site[sid] = {"open": int(n_open), "overdue": int(n_overdue)}
     site_names = dict(
-        ctx.db.execute(select(Site.id, Site.name).where(Site.id.in_(f.site_ids))).tuples()
+        ctx.db.execute(select(Site.id, Site.name).where(Site.id.in_(f.site_ids))).all()
     )
     ordered = sorted(by_site.items(), key=lambda kv: (-kv[1]["overdue"], site_names.get(kv[0], "")))
     overdue_by_site: list[dict[str, Any]] = [
@@ -273,7 +273,7 @@ def build(
         else_="Over 60 days",
     )
     aging_counts: dict[str, int] = dict(
-        ctx.db.execute(select(aging_expr.label("bucket"), func.count()).group_by("bucket")).tuples()
+        ctx.db.execute(select(aging_expr.label("bucket"), func.count()).group_by("bucket")).all()
     )
     aging = [
         {"bucket": label, "count": int(aging_counts.get(label, 0))}

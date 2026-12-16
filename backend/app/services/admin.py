@@ -55,7 +55,7 @@ def _site_out(ctx: Ctx, rows: list[Site]) -> list[SiteOut]:
             select(Hazard.site_id, func.count())
             .where(Hazard.site_id.in_(ids), Hazard.status.in_(hazards.OPEN_STATES))
             .group_by(Hazard.site_id)
-        ).tuples()
+        ).all()
     )
     open_a = dict(
         ctx.db.execute(
@@ -64,14 +64,14 @@ def _site_out(ctx: Ctx, rows: list[Site]) -> list[SiteOut]:
                 CorrectiveAction.site_id.in_(ids), CorrectiveAction.status.in_(actions.NONTERMINAL)
             )
             .group_by(CorrectiveAction.site_id)
-        ).tuples()
+        ).all()
     )
     members = dict(
         ctx.db.execute(
             select(SiteMembership.site_id, func.count())
             .where(SiteMembership.site_id.in_(ids))
             .group_by(SiteMembership.site_id)
-        ).tuples()
+        ).all()
     )
     return [
         SiteOut(
@@ -422,19 +422,19 @@ def search(ctx: Ctx, q: str) -> list[SearchHit]:
 def list_evidence(ctx: Ctx) -> list[dict[str, Any]]:
     """Evidence metadata whose parent record the current persona may see."""
     hz = dict(
-        ctx.db.execute(hazards.visible(ctx).with_only_columns(Hazard.id, Hazard.reference)).tuples()
+        ctx.db.execute(hazards.visible(ctx).with_only_columns(Hazard.id, Hazard.reference)).all()
     )
     from app.models import Incident
 
     inc = dict(
         ctx.db.execute(
             incidents.visible(ctx).with_only_columns(Incident.id, Incident.reference)
-        ).tuples()
+        ).all()
     )
     act = dict(
         ctx.db.execute(
             actions.visible(ctx).with_only_columns(CorrectiveAction.id, CorrectiveAction.reference)
-        ).tuples()
+        ).all()
     )
     names = Names(ctx)
     out = []

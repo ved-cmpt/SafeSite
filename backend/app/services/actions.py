@@ -115,7 +115,7 @@ def _sources(ctx: Ctx, rows: list[CorrectiveAction]) -> dict[uuid.UUID, SourceRe
             select(InspectionAnswer, Inspection)
             .join(Inspection, Inspection.id == InspectionAnswer.inspection_id)
             .where(InspectionAnswer.id.in_(ans_ids))
-        ).tuples():
+        ).all():
             answers[ans.id] = (ans, ins)
     out: dict[uuid.UUID, SourceRef] = {}
     for a in rows:

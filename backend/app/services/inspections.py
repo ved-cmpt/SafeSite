@@ -111,7 +111,7 @@ def list_templates(ctx: Ctx) -> list[TemplateOut]:
             select(Inspection.template_version_id, func.count())
             .where(Inspection.workspace_id == ctx.ws_id)
             .group_by(Inspection.template_version_id)
-        ).tuples()
+        ).all()
     )
     items = _items_for(ctx, [v.id for v in versions])
     by_template: dict[uuid.UUID, list[TemplateVersion]] = defaultdict(list)
@@ -344,7 +344,7 @@ def to_out(ctx: Ctx, rows: list[Inspection], detail: bool = False) -> list[Inspe
         hazard_refs = dict(
             ctx.db.execute(
                 select(Hazard.id, Hazard.reference).where(Hazard.id.in_(linked))
-            ).tuples()
+            ).all()
         )
     out = []
     for ins in rows:
