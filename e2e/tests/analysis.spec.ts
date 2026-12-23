@@ -153,3 +153,13 @@ test("research and findings are hidden from workers", async ({ page }) => {
   const res = await page.request.get("/api/v1/research/summary");
   expect(res.status()).toBe(403);
 });
+
+test("the landing page opens a guided path directly", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("tour-inspection").click();
+  await page.waitForURL(/\/app(\?.*)?$/);
+  const guide = page.getByRole("region", { name: "Review an inspection" });
+  await expect(guide.getByText("1/5")).toBeVisible();
+  await expect(guide.getByRole("link", { name: "Open INS-0008" })).toBeVisible();
+  await expect(page).not.toHaveURL(/tour=/);
+});

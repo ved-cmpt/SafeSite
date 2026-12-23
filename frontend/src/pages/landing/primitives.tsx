@@ -1,8 +1,9 @@
 import clsx from "clsx";
 import { Check, Lock } from "lucide-react";
 import type { ReactNode } from "react";
+import { useNavigate } from "react-router";
 
-import { useMeQuery } from "@/app/session";
+import { useMeQuery, useStartDemo } from "@/app/session";
 import { LinkButton } from "@/components/ui";
 import { readCookie } from "@/lib/api";
 import { StartDemoButton } from "@/pages/StartDemoButton";
@@ -143,6 +144,31 @@ export function DemoCta({ size = "lg", note, onDark, className }: { size?: "md" 
     );
   }
   return <StartDemoButton size={size} className={clsx(className, onDark ? "text-navy-200" : "text-muted")} withStatus={note} />;
+}
+
+/** Two direct entry points into the guided paths: they start (or continue) a demo and open a tour. */
+export function TourLinks({ className }: { className?: string }) {
+  const me = useDemoSession();
+  const start = useStartDemo();
+  const navigate = useNavigate();
+  const open = (tour: "trends" | "inspection") => {
+    const to = `/app?tour=${tour}`;
+    if (me.isSuccess) navigate(to);
+    else start.mutate(undefined, { onSuccess: () => navigate(to) });
+  };
+  const link = "inline-flex min-h-6 items-center font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white disabled:opacity-60";
+  return (
+    <p className={clsx("lp-small flex flex-wrap items-center gap-x-3 gap-y-1 text-navy-300", className)}>
+      <span>Or start with a guided path:</span>
+      <button type="button" className={link} disabled={start.isPending} onClick={() => open("trends")} data-testid="tour-trends">
+        Analyze trends
+      </button>
+      <span aria-hidden>·</span>
+      <button type="button" className={link} disabled={start.isPending} onClick={() => open("inspection")} data-testid="tour-inspection">
+        Review an inspection
+      </button>
+    </p>
+  );
 }
 
 export function GitHubIcon({ className }: { className?: string }) {
