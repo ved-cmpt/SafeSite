@@ -3,12 +3,11 @@ import clsx from "clsx";
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { useMeQuery } from "@/app/session";
 import { Logo } from "@/components/Logo";
 import { LinkButton } from "@/components/ui";
 import { StartDemoButton } from "@/pages/StartDemoButton";
 
-import { GITHUB_URL, GitHubIcon } from "./primitives";
+import { GITHUB_URL, GitHubIcon, useDemoSession } from "./primitives";
 
 export const NAV_LINKS = [
   { href: "#product", label: "Product" },
@@ -18,7 +17,7 @@ export const NAV_LINKS = [
 ] as const;
 
 function NavCta() {
-  const me = useMeQuery();
+  const me = useDemoSession();
   return me.isSuccess ? (
     <LinkButton to="/app" variant="primary">
       Open workspace

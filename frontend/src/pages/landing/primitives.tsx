@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { useMeQuery } from "@/app/session";
 import { LinkButton } from "@/components/ui";
+import { readCookie } from "@/lib/api";
 import { StartDemoButton } from "@/pages/StartDemoButton";
 
 import SHOTS from "./shots.json";
@@ -123,9 +124,17 @@ export function CheckList({ items, className }: { items: ReactNode[]; className?
   );
 }
 
+/**
+ * The visitor's demo session, if they may have one. The readable CSRF cookie is set and cleared
+ * together with the session cookie, so a first-time visitor never sends a request that fails.
+ */
+export function useDemoSession() {
+  return useMeQuery({ enabled: readCookie("safesite_csrf") !== null });
+}
+
 /** Starts a demo workspace, or continues the visitor's existing one. */
 export function DemoCta({ size = "lg", note, onDark, className }: { size?: "md" | "lg"; note?: boolean; onDark?: boolean; className?: string }) {
-  const me = useMeQuery();
+  const me = useDemoSession();
   if (me.isSuccess) {
     return (
       <LinkButton to="/app" variant="primary" size={size} className={className}>
