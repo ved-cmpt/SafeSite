@@ -7,6 +7,7 @@ import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, 
 
 import { useMe } from "@/app/session";
 import { AXIS, ChartCard, ChartTooltip, SERIES } from "@/components/ChartCard";
+import { ExportLinks } from "@/components/ExportLinks";
 import { Badge, Button, Card, CardHeader, ErrorState, Field, PageHeader, Select, Skeleton } from "@/components/ui";
 import { Notice } from "@/features/shared/RecordLayout";
 import { Segments } from "@/features/shared/listing";
@@ -194,16 +195,17 @@ export default function Research() {
   const datasets = useQuery({ queryKey: ["research", "datasets"], queryFn: () => api<ResearchDataset[]>("/research/datasets"), staleTime: Infinity });
   const sel = useSelection(datasets.data);
   const ds = sel.dataset;
+  // Built by hand: an explicitly empty selection (`categories=`) must reach the server as such.
   const query = useMemo(() => {
-    const q: Record<string, string> = {};
-    if (ds) q.dataset = ds.key;
-    if (sel.periods) q.periods = sel.periods.join(",");
-    if (sel.categories) q.categories = sel.categories.join(",");
-    return q;
+    const q = new URLSearchParams();
+    if (ds) q.set("dataset", ds.key);
+    if (sel.periods) q.set("periods", sel.periods.join(","));
+    if (sel.categories) q.set("categories", sel.categories.join(","));
+    return q.toString();
   }, [ds, sel.periods, sel.categories]);
   const summary = useQuery({
     queryKey: ["research", "summary", query],
-    queryFn: () => api<ResearchSummary>("/research/summary", { query }),
+    queryFn: () => api<ResearchSummary>(`/research/summary?${query}`),
     enabled: Boolean(ds),
     placeholderData: keepPreviousData,
   });
@@ -234,9 +236,12 @@ export default function Research() {
         title="Research"
         meta="Public statistics, kept apart from your demo workspace"
         actions={
-          <Link to="/app/findings" className="inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-link hover:underline">
-            <FileCheck2 className="size-4" aria-hidden /> Saved findings
-          </Link>
+          <>
+            {me.permissions.export ? <ExportLinks query={`source=research&${query}`} label="Download this selection" /> : null}
+            <Link to="/app/findings" className="inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-link hover:underline">
+              <FileCheck2 className="size-4" aria-hidden /> Saved findings
+            </Link>
+          </>
         }
       />
       <Notice tone="info">

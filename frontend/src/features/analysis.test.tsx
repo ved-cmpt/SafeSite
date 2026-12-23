@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ExportLinks } from "@/components/ExportLinks";
 import { evidenceLink, shareText } from "@/features/findings/links";
 import { RiskPanel } from "@/features/shared/RiskPanel";
 import type { Assessment } from "@/lib/types";
@@ -68,5 +69,21 @@ describe("findings links", () => {
   it("states an empty denominator as unavailable, not zero", () => {
     expect(shareText({ numerator: 0, denominator: 0, share: null })).toMatch(/Unavailable/);
     expect(shareText({ numerator: 93, denominator: 137, share: 67.9 })).toBe("93 of 137 (67.9%)");
+  });
+});
+
+describe("ExportLinks", () => {
+  it("offers the workbook and both report formats for exactly the given selection", () => {
+    renderApp(<ExportLinks query="source=research&periods=2022%2C2023&categories=" label="Download this selection" />);
+    const group = screen.getByRole("group", { name: "Download this selection" });
+    const hrefs = within(group)
+      .getAllByRole("link")
+      .map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual([
+      "/api/v1/exports/analysis-workbook?source=research&periods=2022%2C2023&categories=",
+      "/api/v1/exports/findings-report?source=research&periods=2022%2C2023&categories=&format=docx",
+      "/api/v1/exports/findings-report?source=research&periods=2022%2C2023&categories=&format=pdf",
+    ]);
+    expect(within(group).getByRole("link", { name: "Download this selection: PDF report" })).toHaveAttribute("download");
   });
 });
