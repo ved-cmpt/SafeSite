@@ -20,7 +20,8 @@ from app.schemas.inspections import (
     TemplateVersionCreate,
 )
 from app.schemas.records import ActionCreate, ActionOut, ActionPatch, ActionTransitionIn
-from app.services import actions, inspections
+from app.schemas.trail import TrailOut
+from app.services import actions, inspections, trail
 
 router = APIRouter()
 Csv = Annotated[str | None, Query(max_length=120)]
@@ -135,6 +136,12 @@ def create_inspection(body: InspectionCreate, ctx: CtxDep) -> InspectionDetail:
 @router.get("/inspections/{inspection_id}", response_model=InspectionDetail, tags=["inspections"])
 def get_inspection(inspection_id: uuid.UUID, ctx: CtxDep) -> InspectionDetail:
     return inspections.detail(ctx, inspection_id)
+
+
+@router.get("/inspections/{inspection_id}/trail", response_model=TrailOut, tags=["inspections"])
+def inspection_trail(inspection_id: uuid.UUID, ctx: CtxDep) -> TrailOut:
+    """Failed items with their findings, actions, evidence, returns and verification."""
+    return trail.build(ctx, inspection_id)
 
 
 @router.put(
