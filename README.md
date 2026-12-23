@@ -46,8 +46,13 @@ SafeSite makes the follow-through the product:
   <img src="docs/screenshots/actions-phone.png" width="240" alt="Corrective actions on a phone as cards with overdue labels and status badges">
 </p>
 
-More: [landing page](docs/screenshots/landing-desktop.png),
-[hazard register](docs/screenshots/hazard-register-desktop.png).
+The public landing page explains the product with these same screens
+([full page](docs/screenshots/landing-desktop-full.png) ·
+[phone](docs/screenshots/landing-mobile.png)):
+
+![Landing page: the tagline "Every safety finding, followed through to verified closure.", Try the demo and See how it works buttons, and the overview dashboard in a browser frame with the phone report form beside it](docs/screenshots/landing-desktop.png)
+
+More: [hazard register](docs/screenshots/hazard-register-desktop.png).
 
 ## Run it locally
 
@@ -220,8 +225,9 @@ Measured on the final commit; commands and details in [docs/qa.md](docs/qa.md).
 | Backend: Ruff, mypy (strict) | clean, 48 source files |
 | Frontend: Vitest + Testing Library | **36 passed** |
 | Frontend: typecheck, ESLint (0 warnings), build | clean |
-| Browser: Playwright (Chromium) against the production image | **14 passed**: all three journeys end to end, two-session isolation, phone layout, keyboard-only use, dashboard drill-through and export |
-| Accessibility: axe-core, WCAG 2.2 A/AA rules | **0 serious or critical violations** on 20 page states (desktop, phone, an open dialog) |
+| Browser: Playwright (Chromium) against the production image | **22 passed**: all three journeys end to end, two-session isolation, phone layout, keyboard-only use, dashboard drill-through and export, and the landing page (nav, drawer, FAQ, demo button, layout at 375–1440 px) |
+| Accessibility: axe-core, WCAG 2.2 A/AA rules | **0 serious or critical violations** on 26 page states (desktop, phone, open dialogs, the landing page at four widths) |
+| Landing page: Lighthouse (median of 3) | mobile 99 / 100 / 100 / 100, desktop 99 / 100 / 100 / 100 (performance / accessibility / best practices / SEO) |
 | Dependency audit | 0 known vulnerabilities (npm, pip-audit) |
 | Warm API latency (local Docker) | median 12–38 ms for lists and the dashboard |
 

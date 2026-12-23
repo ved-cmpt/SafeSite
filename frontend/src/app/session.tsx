@@ -7,9 +7,10 @@ import type { Me } from "@/lib/types";
 
 export const ME_KEY = ["me"] as const;
 
-export function useMeQuery() {
+export function useMeQuery({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ME_KEY,
+    enabled,
     queryFn: () => api<Me>("/me"),
     retry: (count, err) => !(isApiError(err) && err.status === 401) && count < 2,
     staleTime: 30_000,

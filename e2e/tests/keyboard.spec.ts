@@ -9,6 +9,7 @@ test("the demo can be started and used with the keyboard only", async ({ page })
   await page.getByTestId("start-demo").first().focus();
   await page.keyboard.press("Enter");
   await page.waitForURL("**/app");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); // the app shell loads on demand
 
   // "/" focuses global search; arrows and Enter open a result.
   await page.locator("body").click({ position: { x: 5, y: 400 } });
