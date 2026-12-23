@@ -119,10 +119,10 @@ def test_validation_logs_duplicates_units_periods_and_bad_values():
         [
             f"2024,a,Falls,component,12,{UNIT}",
             f"2024,a,Falls,component,13,{UNIT}",
-            f"2024,b,Struck by,component,8,hours",
+            "2024,b,Struck by,component,8,hours",
             f"2019,b,Struck by,component,8,{UNIT}",
             f"2023,b,Struck by,component,=1+1,{UNIT}",
-            f"2023,a,Falls,component,\"1,204\",{UNIT}",
+            f'2023,a,Falls,component,"1,204",{UNIT}',
         ]
     )
     reasons = [e.reason for e in ds.quality.excluded]
@@ -194,7 +194,7 @@ def test_series_with_different_bases_cannot_be_mixed():
 
 def test_research_api(visitor):
     datasets = visitor.ok("get", "/research/datasets")
-    assert [d["key"] for d in datasets][0] == "ab-construction-fatalities-by-type"
+    assert datasets[0]["key"] == "ab-construction-fatalities-by-type"
     assert datasets[0]["licence"]["attribution"].startswith("Contains information licensed")
     s = visitor.ok("get", "/research/summary")
     assert s["answer"]["status"] == "supported"

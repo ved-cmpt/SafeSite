@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 
@@ -145,9 +145,16 @@ def review_hazard_assessment(
 
 @router.get("/incidents", response_model=Page[IncidentOut], tags=["incidents"])
 def list_incidents(
-    ctx: CtxDep, p: ListDep, kind: Csv = None, risk_band: Csv = None, mine: bool = False
+    ctx: CtxDep,
+    p: ListDep,
+    kind: Csv = None,
+    risk_band: Csv = None,
+    mine: bool = False,
+    date_basis: Literal["occurred", "reported"] = "occurred",
 ) -> Page[IncidentOut]:
-    return incidents.list_incidents(ctx, p, kind=kind, risk_band=risk_band, mine=mine)
+    return incidents.list_incidents(
+        ctx, p, kind=kind, risk_band=risk_band, mine=mine, date_basis=date_basis
+    )
 
 
 @router.post("/incidents", status_code=201, response_model=IncidentOut, tags=["incidents"])

@@ -39,7 +39,12 @@ from app.services.paging import (
 
 OPEN_STATES = ("submitted", "under_review", "investigation", "action_required", "verification")
 TERMINAL = ("closed", "voided")
-STATUS_GROUPS = {"open": OPEN_STATES, "terminal": TERMINAL}
+STATUS_GROUPS = {
+    "open": OPEN_STATES,
+    "terminal": TERMINAL,
+    # The dashboard scope (drafts excluded), so a chart segment opens the records it counted.
+    "reported": (*OPEN_STATES, *TERMINAL),
+}
 ALL_STATUSES = ("draft", *OPEN_STATES, *TERMINAL)
 REPORT_FIELDS = (
     "site_id",
@@ -150,6 +155,7 @@ def list_incidents(
     kind: str | None = None,
     risk_band: str | None = None,
     mine: bool = False,
+    date_basis: str = "occurred",
 ) -> Page[IncidentOut]:
     q = visible(ctx)
     if p.site_id:
@@ -169,12 +175,15 @@ def list_incidents(
     if mine:
         q = q.where(Incident.reporter_id == ctx.user.id)
     q = apply_text_search(q, p.q, Incident.reference, Incident.title, Incident.location)
-    q = apply_date_range(ctx, q, Incident.occurred_at, p)
+    # The occurrence date is the default basis (as on the overview); the report date is separate.
+    date_col = Incident.reported_at if date_basis == "reported" else Incident.occurred_at
+    q = apply_date_range(ctx, q, date_col, p)
     q = apply_sort(
         q,
         p.sort,
         {
             "occurred_at": Incident.occurred_at,
+            "reported_at": Incident.reported_at,
             "reference": Incident.reference,
             "status": Incident.status,
             "kind": Incident.kind,
