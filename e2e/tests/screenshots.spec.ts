@@ -155,6 +155,28 @@ test("desktop screens", async ({ page }) => {
   await shot(page, "reports-desktop");
 });
 
+test("analysis screens", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await startDemo(page);
+  await switchPersona(page, PERSONAS.hse);
+
+  await page.goto("/app/research");
+  await expect(page.getByTestId("research-headline")).toContainText("93 of 137");
+  await shot(page, "research-desktop");
+
+  await page.getByRole("button", { name: "Save as finding" }).click();
+  await expect(page).toHaveURL(/\/app\/findings\/[0-9a-f-]+$/);
+  await expect(page.getByTestId("finding-share")).toBeVisible();
+  await shot(page, "finding-desktop");
+
+  // The guided inspection example: a failed item through action, return and verification.
+  const me = await (await page.request.get("/api/v1/me")).json();
+  await page.goto(`/app/inspections/${me.walkthrough.example_inspection_id}`);
+  await expect(page.getByTestId("finding-trail")).toBeVisible();
+  await page.getByTestId("finding-trail").scrollIntoViewIfNeeded();
+  await shot(page, "inspection-trail-desktop");
+});
+
 test("phone screens", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const page = await context.newPage();
