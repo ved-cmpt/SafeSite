@@ -274,20 +274,29 @@ test("landing assets: dashboard, features and step crops", async ({ browser }) =
   await phone.context.close();
 });
 
-test("landing page", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+/** Scroll through the landing page so every lazy image loads, then return to the top. */
+async function loadLanding(page: Page) {
   await page.goto("/");
   await expect(page.getByTestId("start-demo").first()).toBeVisible();
-  await shot(page, "landing-desktop");
+  const height = await page.evaluate(() => document.body.scrollHeight);
+  for (let y = 0; y < height; y += 500) await page.evaluate((v) => window.scrollTo(0, v), y);
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(200); // the nav returns to its transparent state
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test("landing page", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await loadLanding(page);
+  await page.screenshot({ path: `${DOCS}/landing-desktop.png` });
   await page.screenshot({ path: `${DOCS}/landing-desktop-full.png`, fullPage: true });
 });
 
 test("landing page on a phone", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const page = await context.newPage();
-  await page.goto("/");
-  await expect(page.getByTestId("start-demo").first()).toBeVisible();
-  await settle(page);
+  await loadLanding(page);
   await page.screenshot({ path: `${DOCS}/landing-mobile.png`, fullPage: true, scale: "css" });
   await context.close();
 });
