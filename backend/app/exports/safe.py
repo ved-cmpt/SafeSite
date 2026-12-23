@@ -68,3 +68,8 @@ def neutral_app_props(data: bytes) -> bytes:
                 body = _APP_XML.encode()
             dst.writestr(item, body)
     return out.getvalue()
+
+
+def lower_first(text: str) -> str:
+    """Lower-case only the first letter, so names inside stay as written (e.g. WCB-Alberta)."""
+    return text[:1].lower() + text[1:]

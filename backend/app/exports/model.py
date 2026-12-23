@@ -19,6 +19,7 @@ from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.core.errors import ApiError, invalid
+from app.exports.safe import lower_first
 from app.models import CorrectiveAction, RiskAssessment
 from app.research import catalog
 from app.research import summary as research_summary
@@ -309,7 +310,7 @@ def research(
                 round(c.share / 100, 4) if c.share is not None else None,
                 f"{c.count if c.count is not None else 'Unknown'} of {obs} in {span} "
                 "(Dashboard, tblCategories)",
-                f"Recorded outcome: {unit.lower()} (every record is a fatality claim)",
+                f"Recorded outcome: {lower_first(unit)} (every record is a fatality claim)",
                 "Counts of accepted claims; no exposure data, so not a rate or a risk level",
                 meta.get("category_notes", {}).get(c.key, "")
                 or "Trade, sub-sector and year of exposure are not in this table",

@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 from app.exports.chart import category_chart
 from app.exports.model import Analysis
-from app.exports.safe import clean_text, latin1, neutral_app_props
+from app.exports.safe import clean_text, latin1, lower_first, neutral_app_props
 
 CATEGORY_REF = "Dashboard, table tblCategories"
 PERIOD_REF = "Dashboard, table tblPeriods"
@@ -50,11 +50,6 @@ class Content:
     footer: str
 
 
-def _lower_first(text: str) -> str:
-    """'Fatality claims accepted by WCB-Alberta' -> 'fatality claims accepted by WCB-Alberta'."""
-    return text[:1].lower() + text[1:]
-
-
 def _short(text: str, limit: int) -> str:
     text = " ".join(clean_text(text).split())
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
@@ -68,7 +63,7 @@ def content(a: Analysis) -> Content:
     points: list[str] = []
     if a.supported and top is not None:
         points.append(
-            f"{top.label}: {top.count} of {a.observations} ({top.share}%) {_lower_first(a.unit)}, {span} "
+            f"{top.label}: {top.count} of {a.observations} ({top.share}%) {lower_first(a.unit)}, {span} "
             f"[{CATEGORY_REF}]."
         )
         others = sorted(
