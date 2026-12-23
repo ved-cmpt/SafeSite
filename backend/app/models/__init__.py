@@ -1,5 +1,6 @@
 """ORM models. Importing this package registers every table on Base.metadata."""
 
+from app.models.analysis import Finding
 from app.models.org import (
     DemoSession,
     JobRun,
@@ -30,6 +31,7 @@ __all__ = [
     "CorrectiveAction",
     "DemoSession",
     "Evidence",
+    "Finding",
     "Hazard",
     "Incident",
     "Inspection",
