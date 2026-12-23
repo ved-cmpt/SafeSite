@@ -295,3 +295,16 @@ def test_report_metadata_is_neutral(visitor):
     meta = PdfReader(io.BytesIO(_get(visitor, f"{REPORT}?source=research&format=pdf"))).metadata
     assert meta is not None
     assert meta.author == "SafeSite" and meta.creator == "SafeSite" and meta.producer == "SafeSite"
+
+
+def test_the_app_never_decodes_images_or_uses_image_math():
+    """Keeps the CI audit exception for the Pillow ImageMath advisory true.
+
+    The app only draws a chart onto a new blank image. It must not open images (which could
+    come from a visitor) or use ImageMath.
+    """
+    app_dir = Path(__file__).resolve().parent.parent / "app"
+    for path in app_dir.rglob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        assert "ImageMath" not in text, path
+        assert "Image.open" not in text, path

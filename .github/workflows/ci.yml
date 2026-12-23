@@ -214,7 +214,12 @@ jobs:
       - name: pip-audit (locked runtime dependencies)
         run: |
           pip install pip-audit
-          pip-audit --requirement backend/requirements.txt --strict --no-deps --disable-pip
+          # CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9): Pillow ImageMath integer divide/modulo
+          # overflow on a crafted TIFF. Every Pillow release is affected and none has a fix yet.
+          # SafeSite never opens an image it did not draw and never calls ImageMath; a test in
+          # backend/tests/test_exports.py fails if the app starts to. Remove once Pillow ships a fix.
+          pip-audit --requirement backend/requirements.txt --strict --no-deps --disable-pip \
+            --ignore-vuln CVE-2026-137940
 
   ci-ok:
     name: ci-ok
