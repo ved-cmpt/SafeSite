@@ -45,9 +45,11 @@ export type Me = {
     | "analytics"
     | "manage_sites"
     | "manage_users"
-    | "export",
+    | "export"
+    | "save_findings",
     boolean
   >;
+  walkthrough: { start_inspection_id: string | null; start_action_id: string | null; example_inspection_id: string | null } | null;
 };
 
 type Common = {
@@ -277,8 +279,8 @@ export type Dashboard = {
     incidents_reported: number;
     near_misses: number;
     incidents_by_kind: Record<string, number>;
-    verified_closure_rate: { verified: number; denominator: number; rate: number | null };
-    inspection_pass: { pass: number; fail: number; not_applicable: number; percentage: number | null; inspections: number };
+    verified_closure_rate: { verified: number; denominator: number; rate: number | null; status: "ok" | "unavailable" };
+    inspection_pass: { pass: number; fail: number; not_applicable: number; percentage: number | null; status: "ok" | "unavailable"; inspections: number };
   };
   risk_distribution: { bands: { band: Band; count: number }[]; unassessed: number };
   incidents_over_time: ({ week: string } & Record<string, number | string>)[];
@@ -300,4 +302,164 @@ export type Report = {
   page_size: number;
   generated_at: string;
   synthetic_data: boolean;
+};
+
+/* ------------------------------------------------------------------ research */
+
+export type ResearchSeries = { id: string; label: string; periods: string[]; basis: string; comparable_within: boolean };
+
+export type ResearchDataset = {
+  key: string;
+  title: string;
+  classification: "public" | "synthetic";
+  dimension: string;
+  publisher: string;
+  geography: string;
+  industry: string;
+  unit: string;
+  version: string;
+  retrieved: string;
+  licence: { name: string; url: string; attribution: string; terms_checked: string; redistribution: string };
+  inclusion_criteria: string;
+  limits: string[];
+  exposure_data: string;
+  series: ResearchSeries[];
+  periods: string[];
+  categories: { code: string; label: string }[];
+  source_files: { title: string; landing_url: string; file_url: string; tables: string; catalogue_date_modified: string; sha256: string }[];
+  quality: {
+    raw_rows: number;
+    retained_rows: number;
+    excluded_rows: number;
+    subtotal_rows: number;
+    suppressed_cells: number;
+    duplicate_keys: number;
+    excluded: { line: number; period: string; category_code: string; row_type: string; reason: string }[];
+    suppressed: { line: number; period: string; category: string }[];
+    reconciliation: { period: string; components_known: number; unknown_components: number; published_total: number | null; difference: number | null; status: string }[];
+  };
+};
+
+export type ResearchCategory = {
+  code: string;
+  label: string;
+  count: number | null;
+  unknown_cells: number;
+  complete: boolean;
+  share: number | null;
+  denominator: number;
+  note: string;
+};
+
+export type ResearchSummary = {
+  dataset: ResearchDataset;
+  selection: { periods: string[]; categories: string[] };
+  series: ResearchSeries | null;
+  observations: number;
+  unknown_cells: number;
+  categories: ResearchCategory[];
+  by_period: { period: string; values: Record<string, number | null>; known_total: number; unknown_cells: number; published_total: number | null; series: string | null }[];
+  comparisons: { code: string; label: string; from_period: string; to_period: string; from_value: number | null; to_value: number | null; change_pct: number | null; comparable: boolean; reason: string }[];
+  rows: { line: number; period: string; category: string; label: string; original_label: string; value: number | null; flags: string[] }[];
+  answer: {
+    status: "supported" | "insufficient";
+    headline: string;
+    finding: { category: string; label: string; numerator: number; denominator: number; share: number; period: string } | null;
+    evidence: string[];
+    uncertainty: string[];
+    next_checks: string[];
+    caution?: string;
+  };
+};
+
+/* ------------------------------------------------------------------ findings */
+
+export type Finding = {
+  id: string;
+  reference: string;
+  version: number;
+  revision: number;
+  status: "proposed" | "superseded";
+  is_latest: boolean;
+  source_type: "research" | "operational";
+  source_key: string;
+  source_label: string;
+  source_version: string;
+  current_source_version: string | null;
+  source_changed: boolean;
+  title: string;
+  filters: Record<string, unknown>;
+  measure: string;
+  numerator: number | null;
+  denominator: number | null;
+  share: number | null;
+  period_label: string;
+  interpretation: string;
+  uncertainty: string;
+  proposed_follow_up: string;
+  reviewer_role: string;
+  verification_method: string;
+  kind: "proposed_review";
+  created_by: Ref;
+  created_at: string;
+  updated_at: string;
+};
+
+export type FindingDetail = Finding & { snapshot: Record<string, unknown>; versions: Finding[] };
+
+/* ------------------------------------------------------------------ inspection trail */
+
+export type TrailEvent = {
+  at: string;
+  kind: string;
+  label: string;
+  actor: Ref | null;
+  status: string | null;
+  reason: string | null;
+  completion_note: string | null;
+  evidence_reference: string | null;
+};
+
+export type TrailAction = {
+  id: string;
+  reference: string;
+  title: string;
+  status: string;
+  owner: Ref;
+  due_date: string;
+  is_overdue: boolean;
+  evidence_reference: string | null;
+  completed_by: Ref | null;
+  verifier: Ref | null;
+  verified_at: string | null;
+  returned_count: number;
+  can_open: boolean;
+  events: TrailEvent[];
+};
+
+export type Trail = {
+  inspection_id: string;
+  reference: string;
+  status: string;
+  site: Ref;
+  area: string;
+  template: string;
+  template_version: number;
+  inspector: Ref;
+  items: {
+    answer_id: string;
+    position: number;
+    question: string;
+    category: string;
+    observation: string;
+    answered_by: Ref;
+    answered_at: string;
+    disposition_note: string | null;
+    disposition_by: Ref | null;
+    linked_hazard_id: string | null;
+    actions: TrailAction[];
+    state: "open" | "disposed" | "verified";
+  }[];
+  inspection_events: TrailEvent[];
+  generated_at: string;
 };

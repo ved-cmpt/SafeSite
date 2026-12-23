@@ -30,7 +30,9 @@ export const ME: Me = {
     manage_sites: false,
     manage_users: false,
     export: true,
+    save_findings: true,
   },
+  walkthrough: { start_inspection_id: "ins-start", start_action_id: "act-start", example_inspection_id: "ins-example" },
 };
 
 export function renderApp(ui: ReactElement, { me = ME, route = "/" }: { me?: Me; route?: string } = {}) {
