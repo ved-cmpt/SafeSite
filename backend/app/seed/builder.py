@@ -452,7 +452,42 @@ class Builder:
         if spec.status in ("submitted", "verified"):
             step = min(step + timedelta(days=1), self.now - timedelta(hours=3))
             completer = spec.completed_by or spec.owner
+            if spec.rework:
+                rw = spec.rework
+                self.audit(
+                    completer,
+                    "action",
+                    a.id,
+                    "submit",
+                    step,
+                    {"status": "in_progress"},
+                    _submitted(rw.first_note, rw.first_evidence),
+                )
+                step = step + timedelta(hours=6)
+                a.rejection_reason = rw.reason
+                self.audit(
+                    rw.rejected_by,
+                    "action",
+                    a.id,
+                    "reject",
+                    step,
+                    {"status": "submitted"},
+                    {"status": "in_progress"},
+                    reason=rw.reason,
+                )
+                self.notify(
+                    spec.owner,
+                    "rejection",
+                    "action",
+                    a.id,
+                    f"{a.reference} verification rejected: {rw.reason[:80]}",
+                    step,
+                    read=True,
+                )
+                version += 2
+                step = step + timedelta(days=1)
             a.completion_note = spec.note
+            a.evidence_reference = spec.evidence
             a.completed_by_id = self.users[completer].id
             a.submitted_at = step
             self.audit(
@@ -462,7 +497,7 @@ class Builder:
                 "submit",
                 step,
                 {"status": "in_progress"},
-                {"status": "submitted"},
+                _submitted(spec.note, spec.evidence) if spec.evidence else {"status": "submitted"},
             )
             version += 1
             if spec.status == "submitted":
@@ -883,6 +918,11 @@ class Builder:
                 row.uploaded_by_id = a.completed_by_id or a.owner_id
                 row.created_at = a.submitted_at or a.created_at
             self.add(row)
+
+
+def _submitted(note: str, evidence: str) -> dict[str, Any]:
+    """Audit payload of a completion submission, as the live service records it."""
+    return {"status": "submitted", "completion_note": note[:500], "evidence_reference": evidence}
 
 
 def seed_workspace(db: Session, workspace: Workspace, now: datetime) -> None:

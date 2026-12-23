@@ -29,6 +29,10 @@ USERS = [
 ]
 DEFAULT_PERSONA = "hse1"
 
+# References of the guided walkthrough inspections (built after the six above).
+WALKTHROUGH_EXAMPLE_REF = "INS-0007"
+WALKTHROUGH_START_REF = "INS-0008"
+
 TEMPLATES = {
     "general": (
         "General site safety",
@@ -99,6 +103,18 @@ class ActionSeed:
     verifier: str | None = None
     cancel: str | None = None  # "replaced:<key>" or "hse"
     note: str = ""
+    evidence: str = ""
+    rework: Rework | None = None  # a returned submission before the final one
+
+
+@dataclass
+class Rework:
+    """A completion that was returned by an HSE coordinator and then corrected."""
+
+    first_note: str
+    first_evidence: str
+    rejected_by: str
+    reason: str
 
 
 @dataclass
@@ -1281,6 +1297,73 @@ INSPECTIONS: list[InspectionSeed] = [
                 ),
             ),
             AnswerSeed(6, "na", "Area is lit by daylight; no work after dark."),
+        ],
+    ),
+    # ---- Guided walkthrough (separate from the records above).
+    # A worked example: failed item -> action -> evidence -> returned -> corrected -> verified.
+    InspectionSeed(
+        "NPW",
+        "general",
+        2,
+        "sup2",
+        "Mezzanine (worked example)",
+        -21,
+        "closed",
+        [
+            AnswerSeed(
+                6,
+                "fail",
+                "Temporary panel TP-3 door left open and the panel is not labelled.",
+                action=A(
+                    "w1a",
+                    "Close and label temporary panel TP-3",
+                    "wrk2",
+                    "verified",
+                    -14,
+                    "engineering",
+                    "high",
+                    20,
+                    verifier="hse1",
+                    note="Door latch replaced, panel locked and labelled with circuit schedule "
+                    "and contact. Photo taken after relabelling.",
+                    evidence="Photo TP-3-after-relabel (fictional)",
+                    rework=Rework(
+                        first_note="Panel door closed.",
+                        first_evidence="Photo TP-3-closed (fictional)",
+                        rejected_by="hse2",
+                        reason="The photo shows the door closed but the latch is broken and the "
+                        "panel is still unlabelled. Fix the latch and add the label.",
+                    ),
+                ),
+            ),
+        ],
+    ),
+    # The starting record a visitor progresses through the guided path.
+    InspectionSeed(
+        "RSO",
+        "general",
+        2,
+        "sup1",
+        "Level 2 east (guided walkthrough)",
+        -2,
+        "reviewed",
+        [
+            AnswerSeed(
+                3,
+                "fail",
+                "Floor opening cover near grid E4 is loose and not marked.",
+                action=A(
+                    "w2a",
+                    "Secure and mark the floor opening cover at grid E4",
+                    "wrk1",
+                    "open",
+                    3,
+                    "engineering",
+                    "high",
+                    2,
+                    note="Fix the cover to the deck and mark it 'Hole - do not remove'.",
+                ),
+            ),
         ],
     ),
 ]

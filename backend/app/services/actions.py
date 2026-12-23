@@ -509,6 +509,10 @@ def transition(ctx: Ctx, action_id: uuid.UUID, data: ActionTransitionIn) -> Corr
     after: dict[str, Any] = {"status": a.status}
     if cmd == "cancel":
         after["cancel_disposition"] = a.cancel_disposition
+    elif cmd == "submit":
+        # Kept per submission so a returned and corrected completion stays traceable.
+        after["completion_note"] = a.completion_note[:500]
+        after["evidence_reference"] = a.evidence_reference
     audit(ctx, "action", a.id, cmd, before=before, after=after, reason=reason)
 
     if cmd == "submit":
