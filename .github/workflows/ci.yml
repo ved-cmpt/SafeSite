@@ -102,6 +102,15 @@ jobs:
         run: |
           python -m app.seed
           python -m app.seed
+      - name: Upgrade a database created and seeded by main, keeping every row
+        run: |
+          alembic downgrade base
+          git fetch --no-tags --depth=1 origin main
+          git worktree add "$RUNNER_TEMP/main" FETCH_HEAD
+          (cd "$RUNNER_TEMP/main/backend" && alembic upgrade head && python -m app.release)
+          python tests/migration_upgrade.py snapshot "$RUNNER_TEMP/before.json"
+          python -m app.release
+          python tests/migration_upgrade.py verify "$RUNNER_TEMP/before.json"
 
   image-and-browser:
     name: Docker image + browser tests
