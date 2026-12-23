@@ -1,0 +1,33 @@
+period,category_code,category_label,row_type,value,unit
+2006,motor_vehicle,Motor Vehicle Incident,component,9,Fatality claims accepted by WCB-Alberta
+2006,workplace_incident,Workplace Incident,component,14,Fatality claims accepted by WCB-Alberta
+2006,occupational_disease_illness,Occupational Disease,component,23,Fatality claims accepted by WCB-Alberta
+2006,total,Total,total,46,Fatality claims accepted by WCB-Alberta
+2007,motor_vehicle,Motor Vehicle Incident,component,6,Fatality claims accepted by WCB-Alberta
+2007,workplace_incident,Workplace Incident,component,20,Fatality claims accepted by WCB-Alberta
+2007,occupational_disease_illness,Occupational Disease,component,25,Fatality claims accepted by WCB-Alberta
+2007,total,Total,total,51,Fatality claims accepted by WCB-Alberta
+2008,motor_vehicle,Motor Vehicle Incident,component,16,Fatality claims accepted by WCB-Alberta
+2008,workplace_incident,Workplace Incident,component,20,Fatality claims accepted by WCB-Alberta
+2008,occupational_disease_illness,Occupational Disease,component,28,Fatality claims accepted by WCB-Alberta
+2008,total,Total,total,64,Fatality claims accepted by WCB-Alberta
+2009,motor_vehicle,Motor Vehicle Incident,component,2,Fatality claims accepted by WCB-Alberta
+2009,workplace_incident,Workplace Incident,component,15,Fatality claims accepted by WCB-Alberta
+2009,occupational_disease_illness,Occupational Disease,component,17,Fatality claims accepted by WCB-Alberta
+2009,total,Total,total,34,Fatality claims accepted by WCB-Alberta
+2010,motor_vehicle,Motor Vehicle Incident,component,11,Fatality claims accepted by WCB-Alberta
+2010,workplace_incident,Workplace Incident,component,10,Fatality claims accepted by WCB-Alberta
+2010,occupational_disease_illness,Occupational Disease,component,38,Fatality claims accepted by WCB-Alberta
+2010,total,Total,total,59,Fatality claims accepted by WCB-Alberta
+2022,occupational_disease_illness,Occupational illnesses,component,24,Fatality claims accepted by WCB-Alberta
+2022,workplace_incident,Workplace incidents,component,7,Fatality claims accepted by WCB-Alberta
+2022,motor_vehicle,Motor vehicle incidents,component,2,Fatality claims accepted by WCB-Alberta
+2022,total,Fatal injuries,total,33,Fatality claims accepted by WCB-Alberta
+2023,occupational_disease_illness,Occupational illnesses,component,31,Fatality claims accepted by WCB-Alberta
+2023,workplace_incident,Workplace incidents,component,9,Fatality claims accepted by WCB-Alberta
+2023,motor_vehicle,Motor vehicle incidents,component,2,Fatality claims accepted by WCB-Alberta
+2023,total,Fatal injuries,total,42,Fatality claims accepted by WCB-Alberta
+2024,occupational_disease_illness,Occupational illnesses,component,38,Fatality claims accepted by WCB-Alberta
+2024,workplace_incident,Workplace incidents,component,16,Fatality claims accepted by WCB-Alberta
+2024,motor_vehicle,Motor vehicle incidents,component,8,Fatality claims accepted by WCB-Alberta
+2024,total,Fatal injuries,total,62,Fatality claims accepted by WCB-Alberta

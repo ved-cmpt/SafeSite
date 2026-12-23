@@ -32,3 +32,4 @@ e2e/.auth/
 .idea/
 .DS_Store
 Thumbs.db
+.research-raw/

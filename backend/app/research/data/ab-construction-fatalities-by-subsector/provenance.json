@@ -1,0 +1,102 @@
+{
+  "key": "ab-construction-fatalities-by-subsector",
+  "classification": "public",
+  "title": "Construction fatality claims by sub-sector, Alberta, 2006–2010",
+  "dimension": "Construction sub-sector",
+  "publisher": "Government of Alberta, from WCB-Alberta claims data",
+  "retrieved": "2026-12-22",
+  "file_version": "2026-12-22",
+  "geography": "Alberta, Canada",
+  "industry": "Construction and construction trade services (WCB-Alberta industry classification)",
+  "unit": "Fatality claims accepted by WCB-Alberta",
+  "periods": [
+    "2006",
+    "2007",
+    "2008",
+    "2009",
+    "2010"
+  ],
+  "series": [
+    {
+      "id": "r2011",
+      "label": "2006–2010 (one report, year the claim was accepted)",
+      "periods": [
+        "2006",
+        "2007",
+        "2008",
+        "2009",
+        "2010"
+      ],
+      "basis": "Fatalities accepted by the WCB in each year, as published in Summer 2011.",
+      "comparable_within": true
+    }
+  ],
+  "comparability": {
+    "2006": "r2011",
+    "2007": "r2011",
+    "2008": "r2011",
+    "2009": "r2011",
+    "2010": "r2011"
+  },
+  "inclusion_criteria": "Fatality claims accepted by WCB-Alberta in 2006–2010 for construction and construction trade services, grouped into the sub-sectors used by the 2011 report (Table 5.2).",
+  "limits": [
+    "Counts are workers' compensation claims accepted by WCB-Alberta, not all workplace deaths: employers and workers outside WCB-Alberta coverage are not included.",
+    "Industry follows WCB-Alberta industry classifications ('construction and construction trade services'), not NAICS.",
+    "No exposure data by fatality type is published with these counts, so no rates are calculated. Counts and shares describe what was recorded, not relative risk.",
+    "Sub-sectors differ greatly in size and no person-years by sub-sector are used here, so a larger count does not mean a higher risk.",
+    "Several sub-sectors have very small counts (0–2 a year); single events move their shares a lot.",
+    "Data are from 2006–2010 and may not reflect current conditions."
+  ],
+  "category_labels": {
+    "construction_trade_services": "Construction trade services",
+    "doors_glass": "Doors and glass installation and repair",
+    "industrial_construction": "Industrial construction",
+    "mechanical_electrical_insulation": "Mechanical, electrical and insulation",
+    "roadbuilders": "Roadbuilders",
+    "roofers": "Roofers",
+    "scaffolders": "Scaffolders",
+    "other_construction": "Other construction and trade services"
+  },
+  "category_notes": {},
+  "suppression_markers": [],
+  "licence": {
+    "name": "Open Government Licence – Alberta",
+    "url": "https://open.alberta.ca/licence",
+    "attribution": "Contains information licensed under the Open Government Licence – Alberta.",
+    "terms_checked": "2026-12-22 on https://open.alberta.ca/licence: copy, modify, publish, distribute and adapt, including commercially, with the attribution statement and a link to the licence. No right to use official names, crests or logos, or to suggest endorsement.",
+    "redistribution": "permitted"
+  },
+  "source_files": [
+    {
+      "id": "ab-2011-construction",
+      "title": "Occupational injuries and diseases in Alberta: lost-time claims, disabling injury claims and claim rates. Construction and construction trade services industries, 2006 to 2010 (Summer 2011)",
+      "publisher": "Alberta Employment and Immigration (Government of Alberta), from WCB-Alberta data",
+      "landing_url": "https://open.alberta.ca/publications/occupational-injuries-and-diseases-in-alberta-construction-and-construction-trade-services",
+      "file_url": "https://open.alberta.ca/dataset/617d120f-61d9-473b-94f9-407b30428514/resource/6f632317-692a-4807-b66a-4f33b87c8bd4/download/zz-2011-occupational-injuries-and-diseases-in-alberta-construction-industries.pdf",
+      "file_name": "zz-2011-occupational-injuries-and-diseases-in-alberta-construction-industries.pdf",
+      "page": 22,
+      "tables": "Table 5.1 (page 22 of the PDF, printed page 21) and Table 5.2 (page 23)",
+      "sha256": "bf5204d54d6250e5149141eca5908f6d58a14cc6faa60d3f54dea8d884358852",
+      "bytes": 352723,
+      "catalogue_date_modified": "2011-08-01",
+      "resource_last_modified": "2016-05-10",
+      "periods": [
+        "2006",
+        "2007",
+        "2008",
+        "2009",
+        "2010"
+      ]
+    }
+  ],
+  "field_mapping": {
+    "period": "Year column of Table 5.2",
+    "category_code": "Stable code assigned by the import from the original type label",
+    "category_label": "Original sub-sector label exactly as published",
+    "row_type": "'component' for a type, 'total' for the published total of the year",
+    "value": "Number of fatalities as published",
+    "unit": "Fatality claims accepted by WCB-Alberta"
+  },
+  "exposure_data": "Person-years for the construction sector are published elsewhere (for example Table C11 of the 2024 provincial summary), but not by fatality type. No rates are calculated.",
+  "import": "python -m app.research.importers.alberta --raw-dir <folder> --download"
+}
