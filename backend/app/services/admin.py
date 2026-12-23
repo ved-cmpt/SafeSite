@@ -322,6 +322,10 @@ def ensure_visible(ctx: Ctx, resource_type: str, resource_id: uuid.UUID) -> None
             is None
         ):
             raise not_found("Template")
+    elif resource_type == "finding":
+        from app.services import findings  # local import: findings imports the dashboard
+
+        findings.detail(ctx, resource_id)
     elif resource_type == "user":
         if ctx.role != ADMIN:
             raise forbidden("Only the demo administrator can view user history")

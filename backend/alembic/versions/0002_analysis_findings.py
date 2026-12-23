@@ -24,6 +24,7 @@ def upgrade() -> None:
     sa.Column('workspace_id', sa.UUID(), nullable=False),
     sa.Column('reference', sa.String(length=16), nullable=False),
     sa.Column('version', sa.Integer(), nullable=False),
+    sa.Column('revision', sa.Integer(), nullable=False),
     sa.Column('supersedes_id', sa.UUID(), nullable=True),
     sa.Column('status', sa.String(length=16), nullable=False),
     sa.Column('source_type', sa.String(length=16), nullable=False),

@@ -56,6 +56,8 @@ class Finding(Base):
     workspace_id: Mapped[uuid.UUID] = ws_fk()
     reference: Mapped[str] = mapped_column(String(16), nullable=False)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    # Optimistic-concurrency counter for note edits within one version.
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     supersedes_id: Mapped[uuid.UUID | None] = uid()
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="proposed")
     source_type: Mapped[str] = mapped_column(String(16), nullable=False)
