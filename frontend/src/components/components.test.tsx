@@ -20,7 +20,7 @@ describe("RiskChip", () => {
 
   it("shows unrated records explicitly", () => {
     render(<RiskChip band={null} />);
-    expect(screen.getByText("Not rated")).toBeInTheDocument();
+    expect(screen.getByText("Unassessed")).toBeInTheDocument();
   });
 });
 

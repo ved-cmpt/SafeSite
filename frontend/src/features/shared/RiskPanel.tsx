@@ -114,6 +114,42 @@ function AssessForm({ base, onDone }: { base: string; onDone: () => void }) {
   );
 }
 
+function RatingTile({ kind, a }: { kind: "initial" | "residual"; a: Assessment | undefined }) {
+  const title = kind === "initial" ? "Initial · before controls" : "Residual · after controls";
+  return (
+    <section aria-label={title} className="min-w-0 rounded-md border border-line p-3" data-testid={`rating-${kind}`}>
+      <p className="text-xs font-medium tracking-wide text-muted uppercase">{title}</p>
+      {a ? (
+        <>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <RiskChip band={a.band} score={a.score} pending={a.review_status === "proposed" && (a.band === "high" || a.band === "critical")} />
+            <span className="text-[13px] text-ink">
+              {a.likelihood_label} × {a.severity_label}
+            </span>
+          </div>
+          <p className="mt-1.5 text-[13px] text-ink">{a.rationale}</p>
+          <p className="mt-1 text-xs text-muted">
+            <span className="font-medium text-ink">{CONTROL_TYPES[a.control_type] ?? a.control_type} control</span>
+            {a.control_description ? `: ${a.control_description}` : ""}
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            {a.assessor.name} · {formatDateTime(a.created_at)}
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="mt-1.5">
+            <RiskChip band={null} />
+          </div>
+          <p className="mt-1.5 text-xs text-muted">
+            {kind === "initial" ? "No rating before controls yet. Unassessed is not the same as low." : "No rating after controls yet. Unassessed is not the same as low."}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
 export function RiskPanel({ base, canAssess }: { base: string; canAssess: boolean }) {
   const me = useMe();
   const [open, setOpen] = useState(false);
@@ -135,9 +171,14 @@ export function RiskPanel({ base, canAssess }: { base: string; canAssess: boolea
       />
       {history.isPending ? <Skeleton rows={2} /> : null}
       {history.isError ? <ErrorState error={history.error} onRetry={() => void history.refetch()} /> : null}
-      {history.data && history.data.length === 0 ? <p className="px-4 py-5 text-[13px] text-muted">Not rated yet.</p> : null}
+      {history.data ? (
+        <div className="grid grid-cols-1 gap-2 px-4 pb-3 sm:grid-cols-2">
+          <RatingTile kind="initial" a={history.data.find((a) => a.kind === "initial")} />
+          <RatingTile kind="residual" a={history.data.find((a) => a.kind === "residual")} />
+        </div>
+      ) : null}
       {history.data && history.data.length > 0 ? (
-        <ol className="divide-y divide-line" aria-label="Rating history, newest first">
+        <ol className="divide-y divide-line border-t border-line" aria-label="Rating history, newest first">
           {history.data.map((a, i) => (
             <li key={a.id} className="px-4 py-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -149,6 +190,7 @@ export function RiskPanel({ base, canAssess }: { base: string; canAssess: boolea
                 {i === 0 ? <span className="rounded-sm bg-hover px-1.5 text-[11px] font-medium text-muted">Current</span> : null}
               </div>
               <p className="mt-1.5 text-[13px] text-ink">{a.rationale}</p>
+              {a.control_description ? <p className="mt-1 text-xs text-muted">Controls: {a.control_description}</p> : null}
               <p className="mt-1 text-xs text-muted">
                 {a.assessor.name} · {formatDateTime(a.created_at)} · {CONTROL_TYPES[a.control_type] ?? a.control_type} control
                 {a.reviewed_by ? (

@@ -75,7 +75,7 @@ export default function PrintRecord() {
                 <Row k="Location" v={r.location} />
                 <Row k="Description" v={r.description} />
                 <Row k="Immediate controls" v={r.immediate_controls} />
-                <Row k="Current risk" v={r.risk ? <RiskChip band={r.risk.band} score={r.risk.score} /> : "Not rated"} />
+                <Row k="Current risk" v={r.risk ? <RiskChip band={r.risk.band} score={r.risk.score} /> : "Unassessed"} />
               </>
             ) : null}
             {kind === "incident" ? (
