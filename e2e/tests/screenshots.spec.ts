@@ -94,4 +94,15 @@ test("landing page", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("start-demo").first()).toBeVisible();
   await shot(page, "landing-desktop");
+  await page.screenshot({ path: `${DOCS}/landing-desktop-full.png`, fullPage: true });
+});
+
+test("landing page on a phone", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.getByTestId("start-demo").first()).toBeVisible();
+  await settle(page);
+  await page.screenshot({ path: `${DOCS}/landing-mobile.png`, fullPage: true, scale: "css" });
+  await context.close();
 });
