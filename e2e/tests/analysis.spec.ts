@@ -163,3 +163,30 @@ test("the landing page opens a guided path directly", async ({ page }) => {
   await expect(guide.getByRole("link", { name: "Open INS-0008" })).toBeVisible();
   await expect(page).not.toHaveURL(/tour=/);
 });
+
+test("research downloads follow the current selection", async ({ page }) => {
+  await startDemo(page);
+  await page.goto("/app/research?periods=2022,2023");
+  await expect(page.getByTestId("research-headline")).toContainText("55 of 75");
+  const group = page.getByRole("group", { name: "Download this selection" });
+  await expect(group.getByRole("link", { name: /Excel workbook/ })).toHaveAttribute("href", /periods=2022%2C2023/);
+  for (const [name, file] of [
+    [/Excel workbook/, "SafeSite_Analysis.xlsx"],
+    [/Word report/, "SafeSite_Findings.docx"],
+    [/PDF report/, "SafeSite_Findings.pdf"],
+  ] as const) {
+    const download = page.waitForEvent("download");
+    await group.getByRole("link", { name }).click();
+    const file1 = await download;
+    expect(file1.suggestedFilename()).toBe(file);
+    expect((await file1.failure()) ?? "").toBe("");
+  }
+  // An explicitly empty selection reaches the server as empty, not as the default.
+  for (const label of ["Motor vehicle incident", "Workplace incident", "Occupational disease or illness"]) {
+    const box = page.getByRole("group", { name: "Type of fatality" }).getByLabel(label);
+    await box.click();
+    await expect(box).not.toBeChecked(); // wait for the server's selection before the next click
+  }
+  await expect(page.getByTestId("research-headline")).toContainText("No recorded values");
+  await expect(group.getByRole("link", { name: /Excel workbook/ })).toHaveAttribute("href", /categories=(&|$)/);
+});
