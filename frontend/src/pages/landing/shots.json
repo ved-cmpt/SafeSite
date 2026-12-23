@@ -1,0 +1,87 @@
+{
+  "feature-inspection": {
+    "width": 2080,
+    "height": 1300,
+    "half": true
+  },
+  "feature-register": {
+    "width": 2080,
+    "height": 1300,
+    "half": true
+  },
+  "feature-risk": {
+    "width": 1344,
+    "height": 896,
+    "half": false
+  },
+  "feature-verify": {
+    "width": 2080,
+    "height": 1300,
+    "half": true
+  },
+  "hero-dashboard": {
+    "width": 2880,
+    "height": 1800,
+    "half": true
+  },
+  "hero-phone": {
+    "width": 780,
+    "height": 1688,
+    "half": false
+  },
+  "solution-action": {
+    "width": 1280,
+    "height": 900,
+    "half": false
+  },
+  "spotlight-dashboard": {
+    "width": 2368,
+    "height": 2054,
+    "half": true,
+    "marks": {
+      "open": {
+        "x": 1.35,
+        "y": 1.56,
+        "w": 23.56,
+        "h": 10.4
+      },
+      "overdue": {
+        "x": 25.93,
+        "y": 1.56,
+        "w": 23.56,
+        "h": 10.4
+      },
+      "closure": {
+        "x": 50.51,
+        "y": 1.56,
+        "w": 23.56,
+        "h": 10.4
+      }
+    }
+  },
+  "step-act": {
+    "width": 716,
+    "height": 416,
+    "half": false
+  },
+  "step-assess": {
+    "width": 918,
+    "height": 510,
+    "half": false
+  },
+  "step-learn": {
+    "width": 1136,
+    "height": 604,
+    "half": false
+  },
+  "step-report": {
+    "width": 696,
+    "height": 500,
+    "half": false
+  },
+  "step-verify": {
+    "width": 764,
+    "height": 488,
+    "half": false
+  }
+}
