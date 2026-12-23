@@ -141,11 +141,17 @@ type Guide = {
   setStep: (n: number) => void;
   tour: TourKey;
   start: (tour: TourKey) => void;
+  finish: () => void;
 };
-const GuideContext = createContext<Guide>({ open: false, setOpen: () => undefined, step: 0, total: GUIDE_STEPS.length, setStep: () => undefined, tour: "core", start: () => undefined });
+const GuideContext = createContext<Guide>({ open: false, setOpen: () => undefined, step: 0, total: GUIDE_STEPS.length, setStep: () => undefined, tour: "core", start: () => undefined, finish: () => undefined });
 
 export function GuideProvider({ children }: { children: ReactNode }) {
-  const [open, setOpenState] = useState(false);
+  // Open state survives reloads within the tab, so a tour can follow links and persona switches.
+  const [open, setOpenRaw] = useState(() => sessionStorage.getItem("safesite.guide.open") === "1");
+  const setOpenState = useCallback((v: boolean) => {
+    setOpenRaw(v);
+    sessionStorage.setItem("safesite.guide.open", v ? "1" : "0");
+  }, []);
   const [tour, setTour] = useState<TourKey>(() => {
     const saved = sessionStorage.getItem("safesite.guide.tour");
     return isTour(saved) ? saved : "core";
@@ -160,7 +166,7 @@ export function GuideProvider({ children }: { children: ReactNode }) {
       setOpenState(v);
       if (v && step === 0) setStep(1);
     },
-    [step, setStep],
+    [step, setStep, setOpenState],
   );
   const start = useCallback(
     (next: TourKey) => {
@@ -169,9 +175,18 @@ export function GuideProvider({ children }: { children: ReactNode }) {
       setStep(1);
       setOpenState(true);
     },
-    [setStep],
+    [setStep, setOpenState],
   );
-  const value = useMemo(() => ({ open, setOpen, step, total: TOURS[tour].steps.length, setStep, tour, start }), [open, setOpen, step, setStep, tour, start]);
+  const finish = useCallback(() => {
+    setStep(0);
+    setOpenState(false);
+    setTour("core");
+    sessionStorage.setItem("safesite.guide.tour", "core");
+  }, [setStep, setOpenState]);
+  const value = useMemo(
+    () => ({ open, setOpen, step, total: TOURS[tour].steps.length, setStep, tour, start, finish }),
+    [open, setOpen, step, setStep, tour, start, finish],
+  );
   return <GuideContext.Provider value={value}>{children}</GuideContext.Provider>;
 }
 
@@ -180,7 +195,7 @@ export function useGuide() {
 }
 
 export function GuidedDemo() {
-  const { open, setOpen, step, setStep, total, tour, start } = useGuide();
+  const { open, setOpen, step, setStep, total, tour, start, finish } = useGuide();
   const me = useMe();
   const switcher = useSwitchPersona();
   const toast = useToast();
@@ -263,10 +278,7 @@ export function GuidedDemo() {
         ) : (
           <Button
             size="sm"
-            onClick={() => {
-              setStep(0);
-              setOpen(false);
-            }}
+            onClick={finish}
           >
             Finish
           </Button>

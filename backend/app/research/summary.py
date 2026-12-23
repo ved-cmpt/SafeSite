@@ -232,7 +232,7 @@ def answer(
     Which recorded category merits a closer review, and what missing information could change
     that decision? Frequency points to where to look first; it is not a risk ranking.
     """
-    unit = ds.meta["unit"].lower()
+    unit = ds.meta["unit"][0].lower() + ds.meta["unit"][1:]
     span = _fmt_periods(sel.periods)
     gaps = [
         "No exposure data (hours worked) by category, so these are counts, not rates.",

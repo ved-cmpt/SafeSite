@@ -125,7 +125,7 @@ function SourcePanel({ ds }: { ds: ResearchDataset }) {
         </div>
         <p className="rounded-md bg-canvas px-3 py-2 text-xs text-muted">
           {ds.licence.attribution}{" "}
-          <a href={ds.licence.url} target="_blank" rel="noopener noreferrer" className="text-link underline-offset-2 hover:underline">
+          <a href={ds.licence.url} target="_blank" rel="noopener noreferrer" className="text-link underline underline-offset-2">
             {ds.licence.name}
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
@@ -246,7 +246,7 @@ export default function Research() {
 
       <Card className="mb-4 space-y-3 p-3">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,320px)_1fr] md:items-end">
-          <Field id="r-dataset" label="Dataset">
+          <Field id="r-dataset" label="Dataset" required>
             <Select id="r-dataset" value={ds.key} onChange={(e) => { setFocus(null); sel.update({ dataset: e.target.value, periods: null, categories: null }); }}>
               {(datasets.data ?? []).map((d) => (
                 <option key={d.key} value={d.key}>
@@ -367,7 +367,8 @@ export default function Research() {
 
             <Card aria-labelledby="periods-title">
               <CardHeader id="periods-title" title="By period" />
-              <div className="overflow-x-auto px-4 pb-3">
+              {/* Focusable so keyboard users can scroll the wide table on a phone. */}
+              <div className="overflow-x-auto px-4 pb-3" tabIndex={0} role="region" aria-labelledby="periods-title">
                 <table className="w-full min-w-[520px] text-left text-[13px]">
                   <caption className="sr-only">Recorded counts by period and category</caption>
                   <thead>
@@ -424,7 +425,7 @@ export default function Research() {
                 title={focus ? `Supporting rows: ${ds.categories.find((c) => c.code === focus)?.label ?? focus}` : "Supporting rows"}
                 actions={focus ? <Button size="sm" variant="ghost" onClick={() => setFocus(null)}>Show all</Button> : <span className="text-xs text-muted">Select a bar to filter</span>}
               />
-              <div className="max-h-80 overflow-auto px-4 pb-3">
+              <div className="max-h-80 overflow-auto px-4 pb-3" tabIndex={0} role="region" aria-labelledby="rows-title">
                 <table className="w-full text-left text-[13px]">
                   <caption className="sr-only">Snapshot rows counted in this view</caption>
                   <thead>

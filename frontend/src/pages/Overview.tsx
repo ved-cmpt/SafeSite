@@ -51,10 +51,10 @@ function weekLabel(iso: string) {
 
 function DrillList({ label: text, items }: { label: string; items: { text: string; count: number; to: string }[] }) {
   return (
-    <nav aria-label={text} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-4 pt-2 text-xs">
+    <nav aria-label={text} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 pt-2 text-xs">
       <span className="text-muted">{text}:</span>
       {items.map((i) => (
-        <Link key={i.text} to={i.to} className="text-link underline-offset-2 hover:underline">
+        <Link key={i.text} to={i.to} className="inline-flex min-h-6 items-center gap-1 text-link underline-offset-2 hover:underline">
           {i.text} <span className="font-mono">({i.count})</span>
         </Link>
       ))}
@@ -164,7 +164,7 @@ function Analytics() {
 
         <ChartCard
           title="Risk distribution"
-          subtitle={`Current rating of ${d.period.hazards_reported} hazards observed in period · ${d.risk_distribution.unassessed} not rated`}
+          subtitle={`Current rating of ${d.period.hazards_reported} hazards observed in period · ${d.risk_distribution.unassessed} unassessed`}
           table={{
             columns: ["Band", "Hazards"],
             rows: [...bands.map((b) => [b.name, b.count] as (string | number)[]), ["Unassessed", d.risk_distribution.unassessed]],
