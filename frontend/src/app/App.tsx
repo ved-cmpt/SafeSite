@@ -2,13 +2,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense, type ReactNode } from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 
-import { AppRoot } from "@/app/AppRoot";
 import { ToastProvider } from "@/app/toast";
 import { Spinner } from "@/components/ui";
 import { isApiError } from "@/lib/api";
 import { Landing } from "@/pages/Landing";
 import { NotFound } from "@/pages/NotFound";
 
+// The landing page is the entry for most visitors; the app shell loads only once they open /app.
+const AppRoot = lazy(() => import("@/app/AppRoot").then((m) => ({ default: m.AppRoot })));
 const Overview = lazy(() => import("@/pages/Overview"));
 const HazardList = lazy(() => import("@/features/hazards/HazardList"));
 const HazardNew = lazy(() => import("@/features/hazards/HazardNew"));
@@ -36,7 +37,7 @@ const router = createBrowserRouter([
   { path: "/", element: <Landing /> },
   {
     path: "/app",
-    element: <AppRoot />,
+    element: page(<AppRoot />),
     children: [
       { index: true, element: page(<Overview />) },
       { path: "dashboard", element: <Navigate to="/app" replace /> },
@@ -59,7 +60,7 @@ const router = createBrowserRouter([
       { path: "*", element: <NotFound inApp /> },
     ],
   },
-  { path: "/print/:type/:id", element: <AppRoot bare />, children: [{ index: true, element: page(<PrintRecord />) }] },
+  { path: "/print/:type/:id", element: page(<AppRoot bare />), children: [{ index: true, element: page(<PrintRecord />) }] },
   { path: "*", element: <NotFound /> },
 ]);
 
