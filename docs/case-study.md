@@ -84,7 +84,8 @@ silently overwriting.
 
 ## Running it for $0
 
-Free hosting shaped several decisions. There is no background worker, so reminders and cleanup
+The live demo runs at [safesite-nxsc.onrender.com](https://safesite-nxsc.onrender.com) on a Render free web service and a Neon Free
+database. Free hosting shaped several decisions. There is no background worker, so reminders and cleanup
 run inside the web process after normal requests, under an advisory lock, and are safe to
 repeat. There is no pre-deploy hook, so the container migrates on start. Free web services
 sleep, so the liveness check needs no database and the *Try the demo* button says honestly that
