@@ -49,6 +49,15 @@ AGING_BUCKETS = (
 DEFAULT_PERIOD_DAYS = 90
 
 
+def percentage(numerator: int, denominator: int) -> float | None:
+    """Share in percent, one decimal. None means unavailable (empty denominator), not zero."""
+    return round(100 * numerator / denominator, 1) if denominator else None
+
+
+def availability(denominator: int) -> str:
+    return "ok" if denominator else "unavailable"
+
+
 class Filters:
     def __init__(
         self,
@@ -299,15 +308,15 @@ def build(
             "verified_closure_rate": {
                 "verified": verified,
                 "denominator": denominator,
-                "rate": round(100 * verified / denominator, 1) if denominator else None,
+                "rate": percentage(verified, denominator),
+                "status": availability(denominator),
             },
             "inspection_pass": {
                 "pass": passed,
                 "fail": failed,
                 "not_applicable": na,
-                "percentage": round(100 * passed / (passed + failed), 1)
-                if passed + failed
-                else None,
+                "percentage": percentage(passed, passed + failed),
+                "status": availability(passed + failed),
                 "inspections": len(outcomes),
             },
         },
