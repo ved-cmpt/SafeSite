@@ -13,6 +13,10 @@ dependencies = [
   "psycopg[binary]==3.3.10",
   "uvicorn==0.57.0",
   "tzdata==2026.6",
+  # Office files for the analysis exports (pure Python; imported only when an export runs).
+  "openpyxl==3.1.5",
+  "python-docx==1.2.0",
+  "fpdf2==2.9.0",
 ]
 
 [project.optional-dependencies]
@@ -37,12 +41,19 @@ ignore = ["S101", "B008", "RUF012", "S311", "RUF001", "RUF002", "RUF003"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S105", "S106", "S608", "PT011", "PT018", "PT022", "E731"]
 "app/seed/**" = ["E501"]
+# User-facing sentences in generated files read better unbroken.
+"app/exports/**" = ["E501"]
 
 [tool.mypy]
 python_version = "3.14"
 strict = true
 plugins = ["pydantic.mypy"]
 exclude = ["alembic/versions/"]
+
+[[tool.mypy.overrides]]
+# Office file libraries ship without complete type information.
+module = ["openpyxl.*", "docx.*", "fpdf.*"]
+ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = ["tests.*"]
