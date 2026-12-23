@@ -48,7 +48,7 @@ export function Nav() {
       )}
     >
       <div className="lp-container flex h-16 items-center justify-between gap-4">
-        <a href="#top" className="-m-1 rounded p-1" aria-label="SafeSite, back to top">
+        <a href="#top" className="-m-1 flex rounded p-1" aria-label="SafeSite, back to top">
           <Logo dark />
         </a>
 
