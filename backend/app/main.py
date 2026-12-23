@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 
-from app.api.v1 import findings, hazards, misc, research, session, work
+from app.api.v1 import analysis_exports, findings, hazards, misc, research, session, work
 from app.core.config import get_settings
 from app.core.errors import error_body, install_error_handlers
 from app.core.logging import RequestContextMiddleware, configure_logging
@@ -68,7 +68,7 @@ def create_app() -> FastAPI:
 
     api = APIRouter(prefix="/api/v1")
     # research before misc so its routes win over generic ones.
-    for module in (session, hazards, work, research, findings, misc):
+    for module in (session, hazards, work, research, findings, analysis_exports, misc):
         api.include_router(module.router)
     app.include_router(api)
 
