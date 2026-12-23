@@ -8,6 +8,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { useGuide } from "@/app/GuidedDemo";
 import { useMe, useSiteFilter } from "@/app/session";
 import { AXIS, ChartCard, ChartTooltip, LegendItem, SERIES } from "@/components/ChartCard";
+import { ExportLinks } from "@/components/ExportLinks";
 import { RiskShape } from "@/components/Risk";
 import { Card, CardHeader, EmptyState, ErrorState, Field, Input, PageHeader, Select, Skeleton, StatusBadge } from "@/components/ui";
 import { ActionRow } from "@/features/shared/LinkedActions";
@@ -63,6 +64,7 @@ function DrillList({ label: text, items }: { label: string; items: { text: strin
 }
 
 function Analytics() {
+  const me = useMe();
   const navigate = useNavigate();
   const { siteId } = useSiteFilter();
   const [from, setFrom] = useState(localToday(-89));
@@ -108,7 +110,18 @@ function Analytics() {
             ))}
           </Select>
         </Field>
-        <p className="col-span-2 text-xs text-muted sm:ml-auto sm:pb-2">Dates in {d.filters.timezone.replace("_", " ")} · backlog figures are as of now</p>
+        <div className="col-span-2 flex flex-col gap-1.5 sm:ml-auto sm:items-end">
+          {me.permissions.export ? (
+            <ExportLinks
+              query={new URLSearchParams({ source: "demo", from: d.filters.from, to: d.filters.to, ...(d.filters.site_id ? { site_id: d.filters.site_id } : {}) }).toString()}
+              label="Download analysis of these records"
+            />
+          ) : null}
+          {me.permissions.export && d.filters.category ? (
+            <p className="text-xs text-muted">Downloads compare all categories for these sites and dates.</p>
+          ) : null}
+          <p className="text-xs text-muted sm:pb-2">Dates in {d.filters.timezone.replace("_", " ")} · backlog figures are as of now</p>
+        </div>
       </Card>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

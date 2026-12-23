@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { useMe } from "@/app/session";
+import { ExportLinks } from "@/components/ExportLinks";
 import { Button, Card, CardHeader, Field, Input, KeyValue, LinkButton, Prose, Textarea } from "@/components/ui";
 import { SourceBadge, StaleBadge } from "@/features/findings/FindingList";
 import { evidenceLink, shareText } from "@/features/findings/links";
@@ -96,6 +97,7 @@ export default function FindingDetail() {
               busy={q.isFetching}
               actions={
                 <>
+                  {me.permissions.export ? <ExportLinks query={`finding_id=${f.id}`} label={`Download ${f.reference}`} /> : null}
                   <LinkButton to={evidenceLink({ ...f, snapshot })} variant="secondary">
                     <ExternalLink className="size-4" aria-hidden /> Reopen evidence
                   </LinkButton>
