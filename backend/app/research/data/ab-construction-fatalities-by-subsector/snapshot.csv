@@ -1,0 +1,46 @@
+period,category_code,category_label,row_type,value,unit
+2006,construction_trade_services,Construction Trade Services,component,7,Fatality claims accepted by WCB-Alberta
+2007,construction_trade_services,Construction Trade Services,component,10,Fatality claims accepted by WCB-Alberta
+2008,construction_trade_services,Construction Trade Services,component,9,Fatality claims accepted by WCB-Alberta
+2009,construction_trade_services,Construction Trade Services,component,13,Fatality claims accepted by WCB-Alberta
+2010,construction_trade_services,Construction Trade Services,component,10,Fatality claims accepted by WCB-Alberta
+2006,doors_glass,Doors and Glass Installation and Repair,component,1,Fatality claims accepted by WCB-Alberta
+2007,doors_glass,Doors and Glass Installation and Repair,component,0,Fatality claims accepted by WCB-Alberta
+2008,doors_glass,Doors and Glass Installation and Repair,component,0,Fatality claims accepted by WCB-Alberta
+2009,doors_glass,Doors and Glass Installation and Repair,component,0,Fatality claims accepted by WCB-Alberta
+2010,doors_glass,Doors and Glass Installation and Repair,component,0,Fatality claims accepted by WCB-Alberta
+2006,industrial_construction,Industrial Construction,component,13,Fatality claims accepted by WCB-Alberta
+2007,industrial_construction,Industrial Construction,component,15,Fatality claims accepted by WCB-Alberta
+2008,industrial_construction,Industrial Construction,component,18,Fatality claims accepted by WCB-Alberta
+2009,industrial_construction,Industrial Construction,component,9,Fatality claims accepted by WCB-Alberta
+2010,industrial_construction,Industrial Construction,component,12,Fatality claims accepted by WCB-Alberta
+2006,mechanical_electrical_insulation,"Mechanical, Electrical and Insulation",component,9,Fatality claims accepted by WCB-Alberta
+2007,mechanical_electrical_insulation,"Mechanical, Electrical and Insulation",component,10,Fatality claims accepted by WCB-Alberta
+2008,mechanical_electrical_insulation,"Mechanical, Electrical and Insulation",component,16,Fatality claims accepted by WCB-Alberta
+2009,mechanical_electrical_insulation,"Mechanical, Electrical and Insulation",component,5,Fatality claims accepted by WCB-Alberta
+2010,mechanical_electrical_insulation,"Mechanical, Electrical and Insulation",component,12,Fatality claims accepted by WCB-Alberta
+2006,roadbuilders,Roadbuilders,component,6,Fatality claims accepted by WCB-Alberta
+2007,roadbuilders,Roadbuilders,component,8,Fatality claims accepted by WCB-Alberta
+2008,roadbuilders,Roadbuilders,component,12,Fatality claims accepted by WCB-Alberta
+2009,roadbuilders,Roadbuilders,component,3,Fatality claims accepted by WCB-Alberta
+2010,roadbuilders,Roadbuilders,component,11,Fatality claims accepted by WCB-Alberta
+2006,roofers,Roofers,component,2,Fatality claims accepted by WCB-Alberta
+2007,roofers,Roofers,component,0,Fatality claims accepted by WCB-Alberta
+2008,roofers,Roofers,component,0,Fatality claims accepted by WCB-Alberta
+2009,roofers,Roofers,component,1,Fatality claims accepted by WCB-Alberta
+2010,roofers,Roofers,component,2,Fatality claims accepted by WCB-Alberta
+2006,scaffolders,Scaffolders,component,0,Fatality claims accepted by WCB-Alberta
+2007,scaffolders,Scaffolders,component,0,Fatality claims accepted by WCB-Alberta
+2008,scaffolders,Scaffolders,component,0,Fatality claims accepted by WCB-Alberta
+2009,scaffolders,Scaffolders,component,0,Fatality claims accepted by WCB-Alberta
+2010,scaffolders,Scaffolders,component,1,Fatality claims accepted by WCB-Alberta
+2006,other_construction,Other Construction and Construction Trade Services,component,8,Fatality claims accepted by WCB-Alberta
+2007,other_construction,Other Construction and Construction Trade Services,component,8,Fatality claims accepted by WCB-Alberta
+2008,other_construction,Other Construction and Construction Trade Services,component,9,Fatality claims accepted by WCB-Alberta
+2009,other_construction,Other Construction and Construction Trade Services,component,3,Fatality claims accepted by WCB-Alberta
+2010,other_construction,Other Construction and Construction Trade Services,component,11,Fatality claims accepted by WCB-Alberta
+2006,total,Construction and Construction Trade Services,total,46,Fatality claims accepted by WCB-Alberta
+2007,total,Construction and Construction Trade Services,total,51,Fatality claims accepted by WCB-Alberta
+2008,total,Construction and Construction Trade Services,total,64,Fatality claims accepted by WCB-Alberta
+2009,total,Construction and Construction Trade Services,total,34,Fatality claims accepted by WCB-Alberta
+2010,total,Construction and Construction Trade Services,total,59,Fatality claims accepted by WCB-Alberta

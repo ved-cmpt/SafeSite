@@ -7,6 +7,7 @@ import { Link, useParams } from "react-router";
 import { useToast } from "@/app/toast";
 import { Modal } from "@/components/Dialog";
 import { Badge, Button, Card, CardHeader, Field, InlineError, KeyValue, StatusBadge, Textarea } from "@/components/ui";
+import { FindingTrail } from "@/features/inspections/FindingTrail";
 import { AuditTimeline } from "@/features/shared/History";
 import { NewActionForm } from "@/features/shared/LinkedActions";
 import { Notice, RecordHeader, RecordState } from "@/features/shared/RecordLayout";
@@ -293,7 +294,7 @@ export default function InspectionDetail() {
                   <div className="p-4">
                     <KeyValue
                       items={[
-                        ["Pass rate", s.pass_percentage === null ? "—" : `${s.pass_percentage}% (N/A excluded)`],
+                        ["Pass rate", s.pass_percentage === null ? "Unavailable (no pass or fail answers)" : `${s.pass_percentage}% (N/A excluded)`],
                         ["Answered", `${s.answered} of ${s.total_items}`],
                         ["Submitted", formatDateTime(ins.submitted_at)],
                         ["Reviewed", ins.reviewed_by ? `${ins.reviewed_by.name} · ${formatDateTime(ins.reviewed_at)}` : ""],
@@ -301,6 +302,7 @@ export default function InspectionDetail() {
                     />
                   </div>
                 </Card>
+                {ins.status !== "in_progress" && s.failed > 0 ? <FindingTrail inspectionId={ins.id} /> : null}
                 <AuditTimeline type="inspection" id={ins.id} />
               </div>
             </div>

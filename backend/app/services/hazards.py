@@ -39,7 +39,13 @@ from app.services.paging import (
 
 OPEN_STATES = ("submitted", "under_review", "action_required", "monitored", "ready_for_review")
 TERMINAL = ("closed", "voided")
-STATUS_GROUPS = {"open": OPEN_STATES, "terminal": TERMINAL}
+STATUS_GROUPS = {
+    "open": OPEN_STATES,
+    "terminal": TERMINAL,
+    # The dashboard's scopes, so a chart segment opens exactly the records it counted.
+    "reported": (*OPEN_STATES, *TERMINAL),  # every submitted report (drafts excluded)
+    "rated_scope": (*OPEN_STATES, "closed"),  # risk distribution: also excludes voided
+}
 ALL_STATUSES = (*OPEN_STATES, "draft", *TERMINAL)
 EDITABLE_AFTER_SUBMIT = ("title", "category", "location", "description")
 AUDIT_FIELDS = (

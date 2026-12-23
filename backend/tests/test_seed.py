@@ -127,8 +127,9 @@ def test_seed_counts_match_the_specification(db):
     assert count(User) == 8
     assert count(Hazard) == 24
     assert count(Incident) == 12
-    assert count(Inspection) == 6
-    assert count(CorrectiveAction) == 30
+    # Six inspections and 30 actions from the base seed, plus the two-inspection walkthrough.
+    assert count(Inspection) == 6 + 2
+    assert count(CorrectiveAction) == 30 + 2
     assert count(InspectionTemplate) == 3
 
 

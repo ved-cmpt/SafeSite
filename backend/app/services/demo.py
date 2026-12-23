@@ -14,8 +14,17 @@ from app.core.errors import ApiError, not_found
 from app.core.ratelimit import hit
 from app.core.security import hash_client, hash_token, new_token
 from app.core.timeutil import utcnow
-from app.models import DemoSession, Notification, Site, User, Workspace
-from app.schemas.misc import MeOut, PersonaOut, SiteRefOut, WorkspaceOut
+from app.models import (
+    CorrectiveAction,
+    DemoSession,
+    Inspection,
+    InspectionAnswer,
+    Notification,
+    Site,
+    User,
+    Workspace,
+)
+from app.schemas.misc import MeOut, PersonaOut, SiteRefOut, WalkthroughOut, WorkspaceOut
 from app.seed import data as seed_data
 from app.seed.builder import persona_for, seed_workspace
 from app.services.common import (
@@ -189,7 +198,45 @@ def me(ctx: Ctx) -> MeOut:
             "manage_sites": role == ADMIN,
             "manage_users": role == ADMIN,
             "export": role in (*REVIEWERS, ADMIN),
+            "save_findings": role in REVIEWERS,
         },
+        walkthrough=_walkthrough(ctx),
+    )
+
+
+def _walkthrough(ctx: Ctx) -> WalkthroughOut:
+    refs = {
+        seed_data.WALKTHROUGH_START_REF: "start",
+        seed_data.WALKTHROUGH_EXAMPLE_REF: "example",
+    }
+    found = {
+        refs[ref]: ins_id
+        for ref, ins_id in ctx.db.execute(
+            select(Inspection.reference, Inspection.id).where(
+                Inspection.workspace_id == ctx.ws_id, Inspection.reference.in_(list(refs))
+            )
+        ).all()
+    }
+    action_id = None
+    if "start" in found:
+        action_id = ctx.db.scalar(
+            select(CorrectiveAction.id)
+            .join(
+                InspectionAnswer,
+                (InspectionAnswer.id == CorrectiveAction.inspection_answer_id)
+                & (InspectionAnswer.workspace_id == CorrectiveAction.workspace_id),
+            )
+            .where(
+                CorrectiveAction.workspace_id == ctx.ws_id,
+                InspectionAnswer.inspection_id == found["start"],
+            )
+            .order_by(CorrectiveAction.reference)
+            .limit(1)
+        )
+    return WalkthroughOut(
+        start_inspection_id=found.get("start"),
+        start_action_id=action_id,
+        example_inspection_id=found.get("example"),
     )
 
 

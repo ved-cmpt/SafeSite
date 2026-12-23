@@ -15,10 +15,14 @@ certifi==2026.11.20
     # via
     #   httpcore
     #   httpx
+cffi==2.1.1 ; platform_python_implementation != 'PyPy'
+    # via cryptography
 click==8.5.1
     # via uvicorn
 colorama==0.4.6 ; sys_platform == 'win32'
     # via pytest
+cryptography==51.0.1
+    # via safesite-api (pyproject.toml)
 fastapi==0.168.1
     # via safesite-api (pyproject.toml)
 h11==0.16.0
@@ -59,6 +63,8 @@ psycopg==3.3.10
     # via safesite-api (pyproject.toml)
 psycopg-binary==3.3.10 ; implementation_name != 'pypy'
     # via psycopg
+pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
+    # via cffi
 pydantic==2.14.4
     # via
     #   safesite-api (pyproject.toml)
@@ -70,6 +76,8 @@ pydantic-settings==2.16.4
     # via safesite-api (pyproject.toml)
 pygments==2.21.0
     # via pytest
+pypdf==7.4.2
+    # via safesite-api (pyproject.toml)
 pytest==9.2.0
     # via safesite-api (pyproject.toml)
 python-dotenv==1.2.4

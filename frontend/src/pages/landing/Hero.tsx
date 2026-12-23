@@ -1,6 +1,6 @@
 import { buttonClass } from "@/components/ui";
 
-import { BrowserFrame, DemoCta, PhoneFrame, Shot } from "./primitives";
+import { BrowserFrame, DemoCta, PhoneFrame, Shot, TourLinks } from "./primitives";
 
 export function Hero() {
   return (
@@ -29,6 +29,7 @@ export function Hero() {
               </a>
             </div>
             <p className="lp-small mt-4 text-navy-300">No sign-up. A private workspace with fictional data, ready in seconds.</p>
+            <TourLinks className="mt-2" />
           </div>
         </div>
 

@@ -24,6 +24,9 @@ const ActionList = lazy(() => import("@/features/actions/ActionList"));
 const ActionDetail = lazy(() => import("@/features/actions/ActionDetail"));
 const Notifications = lazy(() => import("@/pages/Notifications"));
 const Reports = lazy(() => import("@/pages/Reports"));
+const Research = lazy(() => import("@/pages/Research"));
+const FindingList = lazy(() => import("@/features/findings/FindingList"));
+const FindingDetail = lazy(() => import("@/features/findings/FindingDetail"));
 const Documents = lazy(() => import("@/pages/Documents"));
 const PrintRecord = lazy(() => import("@/pages/PrintRecord"));
 const Sites = lazy(() => import("@/pages/Sites"));
@@ -54,6 +57,9 @@ const router = createBrowserRouter([
       { path: "actions/:id", element: page(<ActionDetail />) },
       { path: "notifications", element: page(<Notifications />) },
       { path: "reports", element: page(<Reports />) },
+      { path: "research", element: page(<Research />) },
+      { path: "findings", element: page(<FindingList />) },
+      { path: "findings/:id", element: page(<FindingDetail />) },
       { path: "documents", element: page(<Documents />) },
       { path: "sites", element: page(<Sites />) },
       { path: "users", element: page(<People />) },

@@ -10,8 +10,10 @@ import {
   ChevronsRight,
   ChevronsUpDown,
   ClipboardCheck,
+  FileCheck2,
   FileText,
   LayoutDashboard,
+  LineChart,
   ListChecks,
   LogOut,
   Menu,
@@ -27,7 +29,7 @@ import {
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
-import { GuidedDemo, useGuide } from "@/app/GuidedDemo";
+import { GuidedDemo, TOURS, useGuide } from "@/app/GuidedDemo";
 import { useMe, useResetDemo, useSiteFilter, useSwitchPersona } from "@/app/session";
 import { useToast } from "@/app/toast";
 import { ConfirmDialog } from "@/components/Dialog";
@@ -46,6 +48,8 @@ const NAV: NavItem[] = [
   { to: "/app/inspections", label: "Inspections", icon: ClipboardCheck, show: (p) => p.inspections },
   { to: "/app/actions", label: "Actions", icon: SquareCheckBig, show: () => true },
   { to: "/app/reports", label: "Reports", icon: Table2, show: (p) => p.analytics },
+  { to: "/app/research", label: "Research", icon: LineChart, show: (p) => p.analytics },
+  { to: "/app/findings", label: "Findings", icon: FileCheck2, show: (p) => p.analytics },
   { to: "/app/documents", label: "Documents", icon: FileText, show: () => true },
   { to: "/app/templates", label: "Templates", icon: ListChecks, show: (p) => p.inspections },
   { to: "/app/sites", label: "Sites", icon: Building2, show: (p) => p.analytics },
@@ -223,10 +227,10 @@ function SidebarFooter({ collapsed }: { collapsed?: boolean }) {
           "flex h-9 w-full items-center gap-3 rounded-md px-2.5 text-[13.5px] font-medium text-navy-200 hover:bg-navy-800/60 hover:text-white",
           collapsed && "justify-center px-0",
         )}
-        title={collapsed ? "Guided demo" : undefined}
+        title={collapsed ? TOURS[guide.tour].title : undefined}
       >
         <BookOpen className="size-[18px] shrink-0" aria-hidden />
-        <span className={clsx(collapsed && "sr-only")}>Guided demo</span>
+        <span className={clsx(collapsed && "sr-only")}>{TOURS[guide.tour].title}</span>
         {!collapsed && guide.step > 0 ? <span className="ml-auto font-mono text-xs text-navy-300">{guide.step}/{guide.total}</span> : null}
       </button>
       <ProfileMenu collapsed={collapsed} />

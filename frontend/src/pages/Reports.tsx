@@ -24,7 +24,7 @@ const COLUMN_LABELS: Record<string, Record<string, string>> = {
   Status: STATUS_LABELS,
   Type: INCIDENT_KINDS,
   Priority: PRIORITIES,
-  "Latest risk band": { ...BAND_LABELS, unassessed: "Not rated" },
+  "Latest risk band": { ...BAND_LABELS, unassessed: "Unassessed" },
   "Rating review": { proposed: "Proposed", reviewed: "Reviewed" },
 };
 

@@ -1,0 +1,171 @@
+{
+  "key": "ab-construction-fatalities-by-type",
+  "classification": "public",
+  "title": "Construction fatality claims by type, Alberta",
+  "dimension": "Type of fatality",
+  "publisher": "Government of Alberta, from WCB-Alberta claims data",
+  "retrieved": "2026-12-22",
+  "file_version": "2026-12-22",
+  "geography": "Alberta, Canada",
+  "industry": "Construction and construction trade services (WCB-Alberta industry classification)",
+  "unit": "Fatality claims accepted by WCB-Alberta",
+  "periods": [
+    "2006",
+    "2007",
+    "2008",
+    "2009",
+    "2010",
+    "2022",
+    "2023",
+    "2024"
+  ],
+  "series": [
+    {
+      "id": "r2011",
+      "label": "2006–2010 (one report, year the claim was accepted)",
+      "periods": [
+        "2006",
+        "2007",
+        "2008",
+        "2009",
+        "2010"
+      ],
+      "basis": "Fatalities accepted by the WCB in each year, as published in Summer 2011.",
+      "comparable_within": true
+    },
+    {
+      "id": "overviews",
+      "label": "2022–2024 (annual overviews, year of the fatality)",
+      "periods": [
+        "2022",
+        "2023",
+        "2024"
+      ],
+      "basis": "Each annual overview counts claims by the year of the injury, illness or fatality, as accepted and reported when that overview was produced.",
+      "comparable_within": false
+    }
+  ],
+  "comparability": {
+    "2006": "r2011",
+    "2007": "r2011",
+    "2008": "r2011",
+    "2009": "r2011",
+    "2010": "r2011",
+    "2022": "r2022",
+    "2023": "r2023",
+    "2024": "r2024"
+  },
+  "inclusion_criteria": "Fatality claims accepted by WCB-Alberta for employers in construction and construction trade services. 2006–2010: by year of acceptance (accepted by March 31, 2011). 2022–2024: by year of the injury, illness or fatality, as reported in each year's overview.",
+  "limits": [
+    "Counts are workers' compensation claims accepted by WCB-Alberta, not all workplace deaths: employers and workers outside WCB-Alberta coverage are not included.",
+    "Industry follows WCB-Alberta industry classifications ('construction and construction trade services'), not NAICS.",
+    "The publisher notes that annual fatality data change with the processing cycle of a claim and are not comparable to previous or future reports. Each annual overview is therefore its own series.",
+    "No exposure data by fatality type is published with these counts, so no rates are calculated. Counts and shares describe what was recorded, not relative risk.",
+    "Occupational disease or illness fatalities can follow exposures many years earlier; the data do not give the year of exposure or the illness.",
+    "The two series use different counting bases (year of acceptance versus year of the fatality), so 2006–2010 and 2022–2024 are never compared or added together.",
+    "The 2011 report labels the category 'Occupational Disease'; the 2022–2024 overviews say 'Occupational illnesses'. Both map to one display label, and the original labels are kept in the snapshot.",
+    "The 2022–2024 overviews show three types that add up to the published total; they do not say whether COVID-19 illness claims are included."
+  ],
+  "category_labels": {
+    "occupational_disease_illness": "Occupational disease or illness",
+    "workplace_incident": "Workplace incident",
+    "motor_vehicle": "Motor vehicle incident"
+  },
+  "category_notes": {
+    "occupational_disease_illness": "Deaths from an occupational disease or illness accepted as work related. Exposure may have been years earlier.",
+    "workplace_incident": "Deaths from an incident at work other than a motor vehicle incident.",
+    "motor_vehicle": "Deaths from a motor vehicle incident while working."
+  },
+  "suppression_markers": [],
+  "licence": {
+    "name": "Open Government Licence – Alberta",
+    "url": "https://open.alberta.ca/licence",
+    "attribution": "Contains information licensed under the Open Government Licence – Alberta.",
+    "terms_checked": "2026-12-22 on https://open.alberta.ca/licence: copy, modify, publish, distribute and adapt, including commercially, with the attribution statement and a link to the licence. No right to use official names, crests or logos, or to suggest endorsement.",
+    "redistribution": "permitted"
+  },
+  "source_files": [
+    {
+      "id": "ab-2011-construction",
+      "title": "Occupational injuries and diseases in Alberta: lost-time claims, disabling injury claims and claim rates. Construction and construction trade services industries, 2006 to 2010 (Summer 2011)",
+      "publisher": "Alberta Employment and Immigration (Government of Alberta), from WCB-Alberta data",
+      "landing_url": "https://open.alberta.ca/publications/occupational-injuries-and-diseases-in-alberta-construction-and-construction-trade-services",
+      "file_url": "https://open.alberta.ca/dataset/617d120f-61d9-473b-94f9-407b30428514/resource/6f632317-692a-4807-b66a-4f33b87c8bd4/download/zz-2011-occupational-injuries-and-diseases-in-alberta-construction-industries.pdf",
+      "file_name": "zz-2011-occupational-injuries-and-diseases-in-alberta-construction-industries.pdf",
+      "page": 22,
+      "tables": "Table 5.1 (page 22 of the PDF, printed page 21) and Table 5.2 (page 23)",
+      "sha256": "bf5204d54d6250e5149141eca5908f6d58a14cc6faa60d3f54dea8d884358852",
+      "bytes": 352723,
+      "catalogue_date_modified": "2011-08-01",
+      "resource_last_modified": "2016-05-10",
+      "periods": [
+        "2006",
+        "2007",
+        "2008",
+        "2009",
+        "2010"
+      ]
+    },
+    {
+      "id": "ab-2022-construction-overview",
+      "title": "Workplace injuries, illnesses and fatalities: construction and construction trades sector overview 2022",
+      "publisher": "Jobs, Economy and Trade (Government of Alberta), from WCB-Alberta data",
+      "landing_url": "https://open.alberta.ca/publications/workplace-injuries-illnesses-and-fatalities-2022",
+      "file_url": "https://open.alberta.ca/dataset/e129d743-4f0b-4671-af5d-a3e8275d7ba4/resource/e210727d-0a09-45df-9fac-2c5c56516dad/download/jet-workplace-injuries-illnesses-and-fatalities-2022-construction-and-construction-trades.pdf",
+      "file_name": "jet-workplace-injuries-illnesses-and-fatalities-2022-construction-and-construction-trades.pdf",
+      "page": 2,
+      "tables": "Fatalities panel, page 2",
+      "sha256": "4a906514d2e546d92df8232934f13b96bd85f42c23c661a3690fda575a70183c",
+      "bytes": 96368,
+      "catalogue_date_modified": "2023-12-18",
+      "resource_last_modified": "2023-12-18",
+      "periods": [
+        "2022"
+      ]
+    },
+    {
+      "id": "ab-2023-construction-overview",
+      "title": "Workplace injuries, illnesses and fatalities: construction and construction trade services sector overview 2023",
+      "publisher": "Jobs, Economy and Trade (Government of Alberta), from WCB-Alberta data",
+      "landing_url": "https://open.alberta.ca/publications/workplace-injuries-illnesses-and-fatalities-2023",
+      "file_url": "https://open.alberta.ca/dataset/2ed32e8d-b5e4-4703-bd8e-a71c595fb4f5/resource/22500061-ab13-4362-bf08-3a1511f5300c/download/jet-workplace-injuries-illnesses-and-fatalities-2023-construction-and-construction-trades.pdf",
+      "file_name": "jet-workplace-injuries-illnesses-and-fatalities-2023-construction-and-construction-trades.pdf",
+      "page": 2,
+      "tables": "Workplace fatalities panel, page 2",
+      "sha256": "792e42ade265352594259c65fc2cebc59dc48f08dabd93b1054f86e47900f4f5",
+      "bytes": 79275,
+      "catalogue_date_modified": "2025-01-20",
+      "resource_last_modified": "2025-01-20",
+      "periods": [
+        "2023"
+      ]
+    },
+    {
+      "id": "ab-2024-construction-overview",
+      "title": "Workplace injuries, illnesses and fatalities: industry sector overview 2024, construction and construction trade",
+      "publisher": "Jobs, Economy, Trade and Immigration (Government of Alberta), from WCB-Alberta data",
+      "landing_url": "https://open.alberta.ca/publications/workplace-injuries-illnesses-and-fatalities",
+      "file_url": "https://open.alberta.ca/dataset/8eac3e59-8fa6-4c33-b057-261e1e2bdbae/resource/481061df-c1ba-4804-9e2c-9601e965e9d1/download/jeti-workplace-injuries-illnesses-and-fatalities-2024-construction-construction-trades.pdf",
+      "file_name": "jeti-workplace-injuries-illnesses-and-fatalities-2024-construction-construction-trades.pdf",
+      "page": 2,
+      "tables": "Workplace fatalities panel, page 2",
+      "sha256": "76e409ada70281b625eeebd9764885a11d52c4c950afe41b5ba9eca994f055c1",
+      "bytes": 86400,
+      "catalogue_date_modified": "2026-01-15",
+      "resource_last_modified": "2026-01-15",
+      "periods": [
+        "2024"
+      ]
+    }
+  ],
+  "field_mapping": {
+    "period": "Year column (2011 report) or the year of the overview (2022–2024)",
+    "category_code": "Stable code assigned by the import from the original type label",
+    "category_label": "Original label exactly as published",
+    "row_type": "'component' for a type, 'total' for the published total of the year",
+    "value": "Number of fatalities as published",
+    "unit": "Fatality claims accepted by WCB-Alberta"
+  },
+  "exposure_data": "Person-years for the construction sector are published elsewhere (for example Table C11 of the 2024 provincial summary), but not by fatality type. No rates are calculated.",
+  "import": "python -m app.research.importers.alberta --raw-dir <folder> --download"
+}

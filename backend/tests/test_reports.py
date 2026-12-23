@@ -156,7 +156,7 @@ def test_dashboard_metric_definitions(fx, db):
     dash = fx.clients["hse_a"].ok("get", "/dashboard")
     rate = dash["period"]["verified_closure_rate"]
     # verified / all non-canceled actions created in the period
-    assert rate == {"verified": 1, "denominator": 2, "rate": 50.0}
+    assert rate == {"verified": 1, "denominator": 2, "rate": 50.0, "status": "ok"}
     assert dash["backlog"]["overdue_actions"] == 1
     assert dash["backlog"]["open_actions"] == 1
     assert dash["backlog"]["open_hazards"] == 1

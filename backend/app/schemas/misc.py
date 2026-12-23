@@ -77,6 +77,14 @@ class SiteRefOut(ApiModel):
     status: str
 
 
+class WalkthroughOut(ApiModel):
+    """The guided inspection walkthrough in this workspace (ids only; access is checked later)."""
+
+    start_inspection_id: uuid.UUID | None
+    start_action_id: uuid.UUID | None
+    example_inspection_id: uuid.UUID | None
+
+
 class MeOut(ApiModel):
     user: PersonaOut
     workspace: WorkspaceOut
@@ -84,6 +92,7 @@ class MeOut(ApiModel):
     personas: list[PersonaOut]
     unread_notifications: int
     permissions: dict[str, bool]
+    walkthrough: WalkthroughOut | None = None
 
 
 class PersonaIn(BaseModel):

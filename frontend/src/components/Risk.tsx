@@ -48,7 +48,7 @@ export function RiskChip({ band, score, pending, size = "md" }: { band: Band | n
   if (!band) {
     return (
       <span className="inline-flex h-[22px] items-center gap-1 rounded-sm border border-dashed border-line-strong px-1.5 text-xs text-muted">
-        Not rated
+        Unassessed
       </span>
     );
   }
