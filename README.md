@@ -8,8 +8,8 @@ reports, incidents and near misses, template-based inspections and corrective ac
 place. Every finding gets an owner, a due date, an independent check and a history nobody can
 quietly rewrite.
 
-**Live demo:** coming soon. Deployment is prepared for free hosting ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
-Until then, run it locally in two commands (below).
+**Live demo:** [safesite-nxsc.onrender.com](https://safesite-nxsc.onrender.com). The free host sleeps when idle, so the first visit
+can take about 50 seconds to wake up. You can also run it locally in two commands (below).
 
 > All data in SafeSite is fictional and generated. It is a demonstration product, not a
 > compliance system. In a real emergency, follow your site's emergency procedures.

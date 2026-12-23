@@ -5,6 +5,10 @@ the repository's Dockerfile through `render.yaml`) and **one free, non-expiring 
 database**. Nothing here needs a credit card, cloud credit or a paid add-on. Nothing in this
 repository creates accounts or deploys by itself.
 
+**Live instance:** [safesite-nxsc.onrender.com](https://safesite-nxsc.onrender.com), hosted on a Render free web service and a Neon
+Free PostgreSQL database, both in Oregon (US West). Secrets (`DATABASE_URL`, `SESSION_SECRET`)
+are set only in Render's environment settings and are never committed.
+
 > Free plans change. The limits below were checked in December 2026; read each provider's
 > pricing page before you sign up.
 
