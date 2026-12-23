@@ -10,7 +10,7 @@ test("landing page has no serious accessibility violations", async ({ page }) =>
 test("core app pages have no serious accessibility violations", async ({ page }) => {
   test.setTimeout(120_000); // scans 16 page states; leave room when the suite runs in parallel
   await startDemo(page);
-  const pages = ["/app", "/app/hazards", "/app/hazards/new", "/app/incidents", "/app/inspections", "/app/actions", "/app/reports", "/app/notifications", "/app/templates", "/app/documents", "/app/sites"];
+  const pages = ["/app", "/app/hazards", "/app/hazards/new", "/app/incidents", "/app/inspections", "/app/actions", "/app/reports", "/app/research", "/app/findings", "/app/notifications", "/app/templates", "/app/documents", "/app/sites"];
   for (const path of pages) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -55,4 +55,9 @@ test("phone layout has no serious accessibility violations", async ({ page }) =>
   await expectAccessible(page, "phone overview");
   await page.goto("/app/hazards/new");
   await expectAccessible(page, "phone report form");
+  await page.goto("/app/research");
+  await expect(page.getByTestId("research-headline")).toBeVisible();
+  await expectAccessible(page, "phone research");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow, "horizontal overflow on phone research").toBeLessThanOrEqual(0);
 });
