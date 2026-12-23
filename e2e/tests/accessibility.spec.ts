@@ -8,6 +8,7 @@ test("landing page has no serious accessibility violations", async ({ page }) =>
 });
 
 test("core app pages have no serious accessibility violations", async ({ page }) => {
+  test.setTimeout(120_000); // scans 16 page states; leave room when the suite runs in parallel
   await startDemo(page);
   const pages = ["/app", "/app/hazards", "/app/hazards/new", "/app/incidents", "/app/inspections", "/app/actions", "/app/reports", "/app/notifications", "/app/templates", "/app/documents", "/app/sites"];
   for (const path of pages) {
