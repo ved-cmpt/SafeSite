@@ -34,7 +34,7 @@ export function Hero() {
 
         {/* Browser frame on the grid; the phone sits off its bottom-right corner, over the page gutter only. */}
         <div className="relative mt-12 pb-12 lg:mt-16 lg:pb-16">
-          <div className="sm:mr-[144px] lg:mr-[204px]">
+          <div className="sm:mr-[146px] lg:mr-[204px]">
             <BrowserFrame url="safesite.app/dashboard" className="border-white/10">
               <Shot
                 name="hero-dashboard"
