@@ -136,3 +136,68 @@ shows the same numbers, and the chart itself is hidden from assistive technology
 **Why.** The pair passes CVD separation. Aqua has low contrast against white, which the
 validator flags, so identity never relies on colour alone: legends, labels and the table
 carry it.
+
+## ADR-013 Public statistics: published Alberta aggregates, committed as snapshots
+
+**Decision.** The Research view uses one source family: Government of Alberta publications of
+WCB-Alberta claims data for construction and construction trade services (the 2006–2010
+report and the 2022, 2023 and 2024 sector overviews), under the Open Government Licence –
+Alberta. A developer-run importer downloads the publisher PDFs from fixed URLs, checks their
+SHA-256 hashes, parses the tables, checks every row against the published totals and writes
+`snapshot.csv` plus `provenance.json`. The app reads only those committed files.
+
+**Why.** The question (which type of fatality merits a closer review) needs counts that are
+public, citable and stable. Fetching at request time would make the live site depend on
+another server and its uptime. Snapshots with hashes make every number reproducible, and a
+source version lets a saved finding notice when its data changed.
+
+**Cost.** No exposure data exists by type of fatality, so the app shows counts and shares,
+never rates. The publisher counts by a different year in each series and warns that annual
+reports are not comparable, so the series are shown separately and never subtracted. Claims
+cover only WCB-Alberta-insured work. Each of these limits is stated next to the answer and in
+every exported file. Demo records and public statistics are never mixed in one aggregate.
+
+## ADR-014 Office files generated per request with pure-Python libraries
+
+**Decision.** The workbook (openpyxl), the Word report (python-docx), the PDF (fpdf2) and the
+chart image (Pillow) are built in memory for each request from the same service functions the
+screens use (`research.summary`, `dashboard.build`, `hazards.list_hazards`). Nothing is
+stored, so nothing needs cleaning up. LibreOffice is used only in tests: in the
+`office-files` CI job and the `infra/office` dev container.
+
+**Why.** The free instance has 512 MB and one container. These libraries add no native
+office suite; the API stayed under 210 MiB after 42 downloads in the production image. Sharing the metric functions
+means a chart, its records, the workbook and the report cannot disagree, and tests check
+exactly that, including after a filter change. Each workbook formula sits next to the
+server's value with an OK/Check column, so a reader can see that the spreadsheet agrees with
+the app.
+
+**Cost.** openpyxl does not calculate formulas, so a file opened in a viewer that skips
+recalculation shows the server value columns but blank formula cells until it recalculates.
+The workbook asks for full recalculation on load, and CI recalculates it in LibreOffice and
+fails on any error. Microsoft Excel itself has not been tested.
+
+## ADR-015 PDF drawn directly, not converted from Word
+
+**Decision.** The PDF report is laid out with fpdf2 from the same content model as the Word
+report, not produced by converting the `.docx`.
+
+**Why.** Conversion needs LibreOffice or Word on the server, which does not fit the free
+instance. Building both formats from one `content()` function keeps the wording and numbers
+identical, and tests compare them.
+
+**Cost.** The two formats differ slightly in typography: the PDF uses the built-in Helvetica
+font with Latin-1 text, so characters outside Latin-1 are replaced with close equivalents
+(for example an en dash becomes a hyphen). Both formats are checked to be exactly two pages,
+and the Word version is rendered in LibreOffice in CI to check that.
+
+## ADR-016 Analysis export routes registered before the CSV route
+
+**Decision.** `/exports/analysis-workbook` and `/exports/findings-report` are registered
+before the existing `/exports/{report_key}` CSV route. Each requires an explicit `source`
+(`research` or `demo`) or a saved `finding_id`, rejects filters that belong to the other
+source (422), checks the role (403) and workspace (404), counts toward the per-workspace
+export limit and is audited.
+
+**Why.** FastAPI matches routes in order, so the generic CSV route would otherwise capture
+the new paths. Requiring a source keeps the two populations apart by construction.
