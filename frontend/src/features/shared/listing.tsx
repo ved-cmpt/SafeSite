@@ -130,3 +130,40 @@ export function Toolbar({ children, more, onClear, active }: { children: ReactNo
     </div>
   );
 }
+
+/** A from/to date filter. `basis` says which date it applies to (e.g. "Observed"). */
+export function DateRange({ from, to, onChange, basis }: { from: string; to: string; onChange: (patch: { from: string | null; to: string | null }) => void; basis: string }) {
+  const id = useId();
+  return (
+    <fieldset className="flex w-full items-center gap-1.5 sm:w-auto">
+      <legend className="sr-only">{basis} date range</legend>
+      <label htmlFor={`${id}-from`} className="shrink-0 text-[13px] text-muted">
+        {basis} from
+      </label>
+      <Input id={`${id}-from`} type="date" value={from} max={to || undefined} onChange={(e) => onChange({ from: e.target.value || null, to: to || null })} className="h-9 w-[9.5rem]" />
+      <label htmlFor={`${id}-to`} className="shrink-0 text-[13px] text-muted">
+        to
+      </label>
+      <Input id={`${id}-to`} type="date" value={to} min={from || undefined} onChange={(e) => onChange({ from: from || null, to: e.target.value || null })} className="h-9 w-[9.5rem]" />
+    </fieldset>
+  );
+}
+
+/** Explains a status scope that arrived from a chart, so the list total is not a surprise. */
+export const SCOPE_LABELS: Record<string, string> = {
+  reported: "All reported (drafts excluded), as counted on the overview",
+  rated_scope: "Open and closed (drafts and voided excluded), as in the risk chart",
+};
+
+export function ScopeNote({ scope, onClear }: { scope: string; onClear: () => void }) {
+  const text = SCOPE_LABELS[scope];
+  if (!text) return null;
+  return (
+    <p className="flex flex-wrap items-center gap-2 border-b border-line bg-info-bg px-3 py-2 text-[13px] text-info" role="note">
+      <span>Showing: {text}.</span>
+      <button type="button" onClick={onClear} className="font-medium underline underline-offset-2">
+        Show open only
+      </button>
+    </p>
+  );
+}

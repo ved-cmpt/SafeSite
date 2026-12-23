@@ -1,4 +1,5 @@
 import { BarChart3, Table2 } from "lucide-react";
+import { Link } from "react-router";
 import { useId, useState, type ReactNode } from "react";
 
 import { Card } from "@/components/ui";
@@ -7,10 +8,11 @@ import { Card } from "@/components/ui";
 export const SERIES = { primary: "#257de0", secondary: "#00b894" } as const;
 export const AXIS = { tick: "#566275", grid: "#e2e6ec" } as const;
 
-export type TableSpec = { columns: string[]; rows: (string | number)[][] };
+/** `links` (optional, per row) turns the first cell into a link to the records counted. */
+export type TableSpec = { columns: string[]; rows: (string | number)[][]; links?: (string | null)[] };
 
 /** Every chart ships with an equivalent data table, one click away. */
-export function ChartCard({ title, subtitle, table, children, legend }: { title: string; subtitle?: string; table: TableSpec; children: ReactNode; legend?: ReactNode }) {
+export function ChartCard({ title, subtitle, table, children, legend, footer }: { title: string; subtitle?: string; table: TableSpec; children: ReactNode; legend?: ReactNode; footer?: ReactNode }) {
   const [asTable, setAsTable] = useState(false);
   const id = useId();
   return (
@@ -54,7 +56,13 @@ export function ChartCard({ title, subtitle, table, children, legend }: { title:
                     {row.map((cell, i) =>
                       i === 0 ? (
                         <th key={i} scope="row" className="py-1.5 font-normal text-ink">
-                          {cell}
+                          {table.links?.[r] ? (
+                            <Link to={table.links[r]} className="text-link underline-offset-2 hover:underline">
+                              {cell}
+                            </Link>
+                          ) : (
+                            cell
+                          )}
                         </th>
                       ) : (
                         <td key={i} className="py-1.5 text-right font-mono text-ink">
@@ -71,6 +79,7 @@ export function ChartCard({ title, subtitle, table, children, legend }: { title:
           <div aria-hidden>{children}</div>
         )}
       </div>
+      {footer ? <div className="pb-3">{footer}</div> : null}
     </Card>
   );
 }

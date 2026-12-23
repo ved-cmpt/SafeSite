@@ -6,7 +6,7 @@ import { useMe } from "@/app/session";
 import { DataList, Pagination } from "@/components/DataList";
 import { RiskChip } from "@/components/Risk";
 import { Card, EmptyState, ErrorState, LinkButton, PageHeader, RefId, Skeleton, StatusBadge, buttonClass } from "@/components/ui";
-import { FilterSelect, SearchBox, Segments, Toolbar, useListState } from "@/features/shared/listing";
+import { DateRange, FilterSelect, ScopeNote, SearchBox, Segments, Toolbar, useListState } from "@/features/shared/listing";
 import { api, downloadUrl } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { BAND_LABELS, HAZARD_CATEGORIES, STATUS_LABELS, label } from "@/lib/labels";
@@ -17,7 +17,7 @@ const STATUSES = ["draft", "submitted", "under_review", "action_required", "moni
 export default function HazardList() {
   const me = useMe();
   const list = useListState({ status: "open" });
-  const keys = ["status", "q", "category", "risk_band", "mine", "sort"];
+  const keys = ["status", "q", "category", "risk_band", "mine", "sort", "from", "to"];
   const query = list.query(keys);
   const q = useQuery({
     queryKey: ["hazards", query],
@@ -25,7 +25,7 @@ export default function HazardList() {
     placeholderData: keepPreviousData,
   });
   const status = list.get("status");
-  const filtered = Boolean(list.get("q") || list.get("category") || list.get("risk_band") || list.get("mine"));
+  const filtered = Boolean(list.get("q") || list.get("category") || list.get("risk_band") || list.get("mine") || list.get("from") || list.get("to"));
 
   return (
     <>
@@ -50,11 +50,11 @@ export default function HazardList() {
       <Card>
         <Toolbar
           active={filtered}
-          onClear={() => list.set({ q: null, category: null, risk_band: null, mine: null })}
+          onClear={() => list.set({ q: null, category: null, risk_band: null, mine: null, from: null, to: null })}
           more={
             <>
               <FilterSelect label="Category" value={list.get("category")} onChange={(v) => list.set({ category: v })} options={Object.entries(HAZARD_CATEGORIES)} />
-              <FilterSelect label="Risk" value={list.get("risk_band")} onChange={(v) => list.set({ risk_band: v })} options={[...Object.entries(BAND_LABELS), ["unassessed", "Not rated"]]} />
+              <FilterSelect label="Risk" value={list.get("risk_band")} onChange={(v) => list.set({ risk_band: v })} options={[...Object.entries(BAND_LABELS), ["unassessed", "Unassessed"]]} />
               <FilterSelect
                 label="Stage"
                 value={STATUSES.includes(status) ? status : ""}
@@ -62,6 +62,7 @@ export default function HazardList() {
                 options={STATUSES.map((s) => [s, label(STATUS_LABELS, s)])}
                 allLabel="Any"
               />
+              <DateRange basis="Observed" from={list.get("from")} to={list.get("to")} onChange={(v) => list.set(v)} />
             </>
           }
         >
@@ -79,6 +80,7 @@ export default function HazardList() {
           </div>
           <SearchBox value={list.get("q")} onChange={(v) => list.set({ q: v })} placeholder="Search reference, title, location" />
         </Toolbar>
+        <ScopeNote scope={status} onClear={() => list.set({ status: "open" })} />
         {q.isPending ? <Skeleton rows={8} /> : null}
         {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : null}
         {q.data && q.data.items.length === 0 ? (
