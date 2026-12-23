@@ -33,3 +33,6 @@ e2e/.auth/
 .DS_Store
 Thumbs.db
 .research-raw/
+
+# Office check output (tests/office_check.py --work)
+.office-work/

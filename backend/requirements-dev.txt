@@ -23,7 +23,13 @@ colorama==0.4.6 ; sys_platform == 'win32'
     # via pytest
 cryptography==51.0.1
     # via safesite-api (pyproject.toml)
+et-xmlfile==2.0.0
+    # via openpyxl
 fastapi==0.168.1
+    # via safesite-api (pyproject.toml)
+fonttools==4.69.1
+    # via fpdf2
+fpdf2==2.9.0
     # via safesite-api (pyproject.toml)
 h11==0.16.0
     # via
@@ -41,6 +47,8 @@ iniconfig==2.3.1
     # via pytest
 librt==0.17.0 ; platform_python_implementation != 'PyPy'
     # via mypy
+lxml==6.2.1
+    # via python-docx
 mako==1.4.3
     # via alembic
 markupsafe==3.0.4
@@ -51,12 +59,16 @@ mypy-extensions==1.2.0
     # via
     #   librt
     #   mypy
+openpyxl==3.1.5
+    # via safesite-api (pyproject.toml)
 opentelemetry-api==1.46.1
     # via fastapi
 packaging==26.4
     # via pytest
 pathspec==1.1.1
     # via mypy
+pillow==13.0.0
+    # via fpdf2
 pluggy==1.7.0
     # via pytest
 psycopg==3.3.10
@@ -80,6 +92,8 @@ pypdf==7.4.2
     # via safesite-api (pyproject.toml)
 pytest==9.2.0
     # via safesite-api (pyproject.toml)
+python-docx==1.2.0
+    # via safesite-api (pyproject.toml)
 python-dotenv==1.2.4
     # via pydantic-settings
 ruff==0.17.7
@@ -100,6 +114,7 @@ typing-extensions==4.16.0
     #   pydantic
     #   pydantic-core
     #   pydantic-settings
+    #   python-docx
     #   sqlalchemy
     #   typing-inspection
 typing-inspection==0.4.5

@@ -17,6 +17,7 @@ from fastapi.encoders import jsonable_encoder
 from sqlalchemy import Select, select
 
 from app.core.errors import ApiError, conflict, invalid, not_found
+from app.exports.safe import lower_first
 from app.models import Finding
 from app.research import catalog
 from app.research.summary import SelectionError, summarize
@@ -68,7 +69,7 @@ def research_evidence(filters: dict[str, Any]) -> dict[str, Any]:
         raise invalid(exc.field, str(exc)) from exc
     s = summarize(ds, sel)
     f = s["answer"]["finding"]
-    unit = ds.meta["unit"].lower()
+    unit = lower_first(ds.meta["unit"])
     return {
         "source_key": ds.key,
         "source_label": f"{ds.meta['title']} (public data, {ds.meta['publisher']})",
