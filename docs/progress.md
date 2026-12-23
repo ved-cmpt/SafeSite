@@ -38,6 +38,10 @@ Status of the first release against the [product specification](PROJECT_SPEC.md)
 - [x] `.env.example`; production refuses default secrets without echoing values
 - [x] Render blueprint and [$0 deployment guide](DEPLOYMENT.md) with database comparison
 - [x] Real screenshots in the README and on the landing page
+- [x] Landing page redesign: fixed nav with a phone drawer, framed product screenshots
+      (2x AVIF/WebP with explicit sizes), problem/solution, four feature rows, five-step
+      timeline, dashboard metric definitions, role cards, FAQ, closing band; Lighthouse
+      performance 99 and 100 for accessibility, best practices and SEO, mobile and desktop
 - [x] CI: frontend, backend on PostgreSQL, migrations from empty, image + browser suite,
       dependency audit, aggregate `ci-ok`; quiet Dependabot
 - [ ] **Public deployment.** Prepared, not performed: needs the owner to create the free
@@ -45,8 +49,9 @@ Status of the first release against the [product specification](PROJECT_SPEC.md)
 
 ## Measured results
 
-See [qa.md](qa.md): 135 backend tests, 36 frontend unit tests, 14 browser tests, axe 0
-serious/critical violations on 20 page states, 0 known vulnerable dependencies.
+See [qa.md](qa.md): 135 backend tests, 36 frontend unit tests, 22 browser tests, axe 0
+serious/critical violations on 26 page states, Lighthouse 99/100/100/100 on the landing page,
+0 known vulnerable dependencies.
 
 ## Known limitations
 

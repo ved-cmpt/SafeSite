@@ -14,12 +14,13 @@ Every command is the one CI runs, so the same results can be reproduced.
 | Frontend types | `npm run typecheck` | clean |
 | Frontend lint | `npm run lint` (`--max-warnings 0`) | clean |
 | Frontend tests | `npm test` (Vitest + Testing Library, jsdom) | **36 passed** in 4 files |
-| Frontend build | `npm run build` | OK; largest chunks 161 kB and 123 kB gzip |
+| Frontend build | `npm run build` | OK; entry chunk 146 kB gzip (the app shell, 25 kB, and every page load on demand); largest lazy chunk 123 kB gzip (dashboard charts) |
 | Migrations | `alembic upgrade head` → `alembic check` → `downgrade base` → `upgrade head` on an empty database | OK, no model drift |
 | Seed | `python -m app.seed` twice | identical counts both times: users 8, hazards 24, incidents 12, inspections 6, actions 30 |
 | Image | `docker compose up --build --wait` | healthy; runs as uid 10001; refuses default secrets in production |
-| Browser | `npx playwright test --project=desktop` against the production image | **14 passed** (42 s locally, 41.5 s in CI) |
-| Accessibility | axe-core inside the browser suite, WCAG 2.0/2.1/2.2 A and AA tags | **0 serious, 0 critical** on 20 page states |
+| Browser | `npx playwright test --project=desktop` against the production image | **22 passed** (66 s locally) |
+| Accessibility | axe-core inside the browser suite, WCAG 2.0/2.1/2.2 A and AA tags | **0 serious, 0 critical** on 26 page states |
+| Landing page | Lighthouse 13.9 against the production image, median of 3 runs | mobile: performance 99, accessibility 100, best practices 100, SEO 100 · desktop: 99, 100, 100, 100 |
 | Dependencies | `npm audit --omit=dev --audit-level=high` · `pip-audit -r requirements.txt --strict` | 0 known vulnerabilities |
 | CI | GitHub Actions, first run on `main` | all 6 jobs green: frontend 0.7 min, backend 1.1 min, migrations 0.5 min, image + browser 2.4 min, audit 0.2 min, `ci-ok` |
 
@@ -51,7 +52,7 @@ triggers, advisory locks and timezone arithmetic are part of what is being teste
 | `features/features.test.tsx` | Transition bar shows only allowed commands, sends `expected_version`, shows success only after the server confirms, explains a 409; hazard form validation, active-site filtering, submit payload, admin message |
 | `features/lists.test.tsx` | Loading → empty state, error with retry, filters read from the URL and sent to the API, export link only for roles allowed to export, chart ↔ table toggle |
 
-## Browser tests (14)
+## Browser tests (22)
 
 Playwright (Chromium) against the production Docker image with relaxed rate limits.
 
@@ -66,6 +67,8 @@ Playwright (Chromium) against the production Docker image with relaxed rate limi
 | `isolation` | Two browser contexts: a record created in one is absent from the other's list and shows *Page not found* by URL |
 | `mobile` (375 and 768 px) | Bottom-bar report flow; lists render as cards; drawer navigation; no horizontal overflow at any tested width |
 | `keyboard` | Start the demo, focus search with `/`, pick a result with the arrow keys and open it using only the keyboard; dialogs trap focus and close with Escape |
+| `landing` | Nav links reach their sections and the bar turns solid on scroll; the phone drawer traps focus, closes with Escape and moves focus to the chosen section; FAQ answers open and close by mouse and keyboard; the hero button opens a demo workspace and the page then offers to continue it |
+| `landing` (375, 768, 1280, 1440 px) | No horizontal overflow; every visible image loads at its own aspect ratio; the hero phone overlaps only the dashboard screenshot's gutter; axe clean |
 | `accessibility` | axe scans (below) |
 
 ### Accessibility scans
@@ -73,7 +76,8 @@ Playwright (Chromium) against the production Docker image with relaxed rate limi
 `@axe-core/playwright` with tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`.
 A serious or critical violation fails the test. **Result: 0 serious, 0 critical.**
 
-Page states scanned (20): landing; overview; hazard register; report-hazard form; incidents;
+Page states scanned (26): landing (default, and at 375, 768, 1280 and 1440 px), landing nav
+drawer open, landing with an FAQ answer open; overview; hazard register; report-hazard form; incidents;
 inspections; actions; reports; notifications; templates; documents; sites; hazard detail;
 risk-rating dialog with the matrix open; action detail; incident detail; inspection detail;
 people (as admin); phone overview; phone report form.
@@ -86,6 +90,22 @@ words together.
 
 Manual checks: every flow above was also used at 375, 768 and 1280 px wide; focus is always
 visible; no information is conveyed by colour alone.
+
+## Landing page (Lighthouse)
+
+Lighthouse 13.9.1 (Chromium 1259, headless) against `http://localhost:8000/` served by the
+production image. Three runs per mode; median shown. Mobile uses Lighthouse's default
+simulated slow 4G and 4× CPU slowdown; desktop uses `--preset=desktop`.
+
+| Mode | Performance | Accessibility | Best practices | SEO | FCP | LCP | TBT | CLS | Speed Index |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Mobile | **99** (99, 99, 100) | **100** | **100** | **100** | 1.1 s | 1.1 s | 100 ms | 0.001 | 1.4 s |
+| Desktop | **99** (99, 99, 99) | **100** | **100** | **100** | 0.3 s | 0.9 s | 0 ms | 0 | 0.5 s |
+
+What made the difference: the app shell loads only when a visitor opens `/app`; screenshots
+are AVIF with WebP fallbacks, sized per viewport with `srcset` and given explicit dimensions;
+everything below the hero is lazy; a first-time visitor sends no `/me` request (it used to
+log a 401); `/robots.txt` is a real file instead of the app's HTML.
 
 ## Performance (warm, local Docker)
 
@@ -107,7 +127,8 @@ Free-tier cold starts are dominated by the host waking the container, not by the
 ## Known gaps
 
 - Browser tests run in Chromium only. Firefox and WebKit were not part of this run.
-- The main JavaScript chunk is 509 kB before compression (161 kB gzip); Vite prints a size
-  advisory. Pages are already lazy-loaded; vendor splitting is a possible follow-up.
+- The entry JavaScript chunk is 458 kB before compression (146 kB gzip), mostly React, the
+  router and TanStack Query; the app shell and every page are loaded on demand. The dashboard
+  chunk (charts) is 123 kB gzip. Vendor splitting is a possible follow-up.
 - Evidence is metadata only: the demo stores no uploaded files by design.
 - No load testing beyond the warm-request measurements above.
