@@ -1,7 +1,8 @@
 # Demo script
 
-A 10-minute walk through the three core journeys. Every step below is also an automated
-browser test in `e2e/tests/`, so the script stays true.
+A 10-minute walk through the three core journeys, then the two guided paths: *Analyze
+trends* and *Review an inspection*. Every step below is also an automated browser test in
+`e2e/tests/`, so the script stays true.
 
 **Setup.** Open the app and press **Try the demo**. You get a private workspace with
 fictional data, signed in as **Priya Raman, HSE coordinator**. Switch personas from the
@@ -78,6 +79,44 @@ site) or an HSE **Disposition** note explaining why no action is needed.
 *Variant:* for a near miss that needs no action, only an HSE coordinator can choose
 **No action required**, and must give a reason of at least 20 characters. That reason is
 shown on the record and in its history.
+
+## 4. Analyze trends: chart → records → public statistics → finding → files
+
+Start from **Overview → Analyze trends** (or the *Analyze trends* link on the landing page).
+The guide panel follows each step.
+
+1. **Overview.** Pick dates and a site. A rate with nothing to measure shows *Unavailable*,
+   not 0 %.
+2. **Drill through.** Click a bar in *Hazards by category* (or a row in its table view, or a
+   link under a chart). The hazard list opens with the same dates, site and scope, and its
+   total equals the bar.
+3. **Research.** Read the source panel (publisher, licence, version, files) and the data
+   checks before the numbers. The answer: *Occupational disease or illness, 93 of 137
+   (67.9%) in 2022–2024.* Untick **2024**: 55 of 75. Switch the series to 2006–2010: 131 of
+   254 (51.6%), shown as a separate count and never as a change.
+4. **Save as finding.** The finding keeps the numbers, filters and source version.
+   **Reopen evidence** restores the selection. **Edit** changes the wording;
+   **Refresh as new version** re-runs it and keeps the old version.
+5. **Download.** **Excel**, **Word** or **PDF** on Research (the current selection), on the
+   finding (its saved filters) or on the overview (the demo records for those sites and
+   dates). Open the workbook's *Quality Checks* and *Dashboard* sheets: each formula sits next
+   to the server's value with an OK/Check result.
+
+Workers do not see Research or Findings, and the server refuses their requests (403).
+
+## 5. Review an inspection: failed item → action → return → verification
+
+Start from **Overview → Review an inspection**.
+
+1. **INS-0008** has a failed item (an unmarked floor opening cover) whose action is still
+   open, so the inspection cannot close.
+2. **As Jamie Okafor (the owner),** start the action and submit it with a completion note and an
+   evidence reference.
+3. **As Marcus Hale (HSE, did not do the work),** return it with a reason, or verify it.
+4. With the action verified, **close** the inspection. The **Finding trail** lists the failed
+   item, the action, each return and who verified it.
+5. Compare with **INS-0007**, a worked example whose action was returned once, fixed and
+   verified.
 
 ## Also worth showing
 

@@ -32,6 +32,92 @@ SafeSite makes the follow-through the product:
   is unverified, and closure is an HSE decision.
 - **Every change is audited** with who, when, before/after and a request ID.
 
+## 60-second walkthrough
+
+1. Open the [live demo](https://safesite-nxsc.onrender.com) and press **Try the demo**. You
+   get a private, fictional workspace as Priya Raman, HSE coordinator.
+2. On **Overview**, click a segment of any chart (or a link under it). The list that opens
+   has the same filters and exactly the count the chart showed.
+3. Open **Research**. The answer reads *Occupational disease or illness: 93 of 137 (67.9%)
+   in 2022–2024*, with the source, the data checks and what could change the answer. Untick
+   2024 and it becomes 55 of 75.
+4. Press **Save as finding**. The finding keeps its filters and source version, and
+   **Reopen evidence** brings the same selection back.
+5. Press **Excel**, **Word** or **PDF** to download the analysis workbook or the two-page
+   report for the current selection.
+6. Back on **Overview**, choose **Review an inspection** to follow a failed item through a
+   corrective action, a returned submission and independent verification.
+
+The [example files](portfolio/SafeSite/) show the workbook and the report without running
+anything.
+
+## Analysis, public statistics and Office files
+
+**Two journeys** start from the overview (and from the landing page): *Analyze trends*, from
+a chart to the records behind it and then to public statistics and a saved finding; and
+*Review an inspection*, from a failed checklist item to a verified corrective action.
+
+**Drill-through.** Every chart segment and table row links to the list it counts, with the
+same site, dates, category and status scope. Incidents can be filtered by the date they
+occurred or the date they were reported. A metric with nothing to measure shows
+*Unavailable*, not 0 %. Initial and residual risk ratings sit side by side, and a hazard
+without a rating says *Unassessed*, never *Low*.
+
+**Research** shows published aggregate counts kept apart from the demo workspace:
+
+| | |
+| --- | --- |
+| Datasets | *Construction fatality claims by type, Alberta* (2006–2010 and 2022–2024) and *by sub-sector* (2006–2010) |
+| Publisher | Government of Alberta, from WCB-Alberta claims data |
+| Licence | [Open Government Licence – Alberta](https://open.alberta.ca/licence) |
+| Unit | Fatality claims accepted by WCB-Alberta |
+| Question | Which type of fatality merits a closer review first? |
+| Answer (default selection) | Occupational disease or illness: 93 of 137 claims (67.9%) in 2022–2024. In the separate 2006–2010 report it was 131 of 254 (51.6%). |
+
+Limits, stated in the app, the workbook and the report:
+
+- **Counts, not rates.** No exposure data (hours worked) by type, so nothing here is a risk
+  level or a rate.
+- **Accepted claims only.** Employers and workers outside WCB-Alberta coverage are missing,
+  and claims are counted by the year the publisher used: the year the claim was accepted in
+  2006–2010 and the year of the fatality in 2022–2024. The two series are never added
+  together or compared as a percentage change.
+- **The publisher's industry grouping** ("construction and construction trade services"),
+  not NAICS.
+- **Each annual overview is its own series.** The publisher notes that counts change as
+  claims are processed.
+
+**Data refresh.** The snapshots in `backend/app/research/data/` are rebuilt by a developer,
+never by the web app:
+
+```bash
+cd backend && python -m app.research.importers.alberta --raw-dir ../.research-raw --download
+```
+
+The importer downloads four publisher PDFs from fixed URLs, checks their SHA-256 hashes
+against `provenance.json`, parses the tables and checks every row against the published
+totals. If a file has changed upstream it stops, so the definitions can be re-read before the
+snapshot is replaced. A saved finding notices when its source version changes and offers
+**Refresh as new version**. Old versions are kept.
+
+**Findings** are versioned proposals for a qualified person to review: question, evidence
+(numerator, denominator, source version, filters), uncertainty, proposed follow-up and how it
+would be verified. They never create hazards, actions or ratings.
+
+**Office files.** On Research, on a saved finding and on the overview, supervisors, HSE
+coordinators and the demo administrator can download:
+
+| File | Contents |
+| --- | --- |
+| `SafeSite_Analysis.xlsx` | Start Here, Source Data, Clean Data, Quality Checks, Dashboard, Risk Review, Follow-up. Excel tables with filters and frozen headers; counts and shares are visible formulas over Clean Data, with the server's values and an OK/Check column next to them; no macros |
+| `SafeSite_Findings.docx` / `.pdf` | Two pages. Page 1: question, strongest supported finding, labelled chart, source. Page 2: limitations, then prioritized actions with owner role, rationale and follow-up measure. Every number cites its sheet and table |
+
+To export: choose the selection (Research filters, or sites and dates on the overview), then
+press **Excel**, **Word** or **PDF**. Each file is built from the same functions as the screen,
+for one source at a time: public statistics and demo records are never combined. Files are
+generated per request and not stored. When a selection has nothing to show, the report says
+so instead of drawing an empty chart.
+
 ## Screenshots
 
 | Hazard with risk rating, actions and history | Action awaiting independent verification |
@@ -53,6 +139,12 @@ The public landing page explains the product with these same screens
 ![Landing page: the tagline "Every safety finding, followed through to verified closure.", Try the demo and See how it works buttons, and the overview dashboard in a browser frame with the phone report form beside it](docs/screenshots/landing-desktop.png)
 
 More: [hazard register](docs/screenshots/hazard-register-desktop.png).
+
+| Research: answer, source and data checks | Saved finding with its evidence and downloads |
+| --- | --- |
+| ![Research page: dataset and filters, the answer 93 of 137 (67.9%) with limits and next data checks, the source panel, and Excel, Word and PDF download buttons](docs/screenshots/research-desktop.png) | ![Finding FND-0001: 93 of 137 (67.9%), proposed review, source version and filters, versions, and download buttons](docs/screenshots/finding-desktop.png) |
+| **Inspection finding trail** | **Two-page report (page 1)** |
+| ![Inspection with a failed electrical item, its corrective action returned once by the verifier and then independently verified](docs/screenshots/inspection-trail-desktop.png) | ![Findings report page 1: question, strongest finding, labelled bar chart and source](portfolio/SafeSite/findings-pdf-page-1.png) |
 
 ## Run it locally
 
@@ -146,6 +238,7 @@ not the security boundary.
 | Schedule and run inspections | — | ✓ | ✓ | view |
 | Manage inspection templates | — | — | ✓ | ✓ |
 | Dashboard, reports, CSV export | — | ✓ | ✓ | ✓ |
+| Research, findings, workbook and report downloads | — | ✓ | ✓ | ✓ (cannot save findings) |
 | Manage sites and people | — | — | — | ✓ |
 
 ## Demo in five minutes
@@ -197,7 +290,7 @@ placeholders. The important ones:
 | `DEMO_SESSION_TTL` / `DEMO_SESSION_MAX_AGE` | `7200` / `86400` | Idle and absolute demo lifetime (seconds) |
 | `DEMO_MAX_RECORDS` / `DEMO_MAX_EXPORTS_PER_HOUR` | `100` / `10` | Per-workspace quotas |
 | `RATE_LIMIT_SESSIONS_PER_HOUR` / `RATE_LIMIT_WRITES_PER_MINUTE` | `20` / `60` | Abuse limits |
-| `EXPORT_ROW_CAP` | `5000` | Maximum CSV rows |
+| `EXPORT_ROW_CAP` | `5000` | Maximum rows in a CSV export or a workbook's record sheets |
 | `TRUSTED_PROXY_HOPS` | `0` | Proxies whose `X-Forwarded-For` entries are trusted (Render: 1) |
 | `MAINTENANCE_INTERVAL_SECONDS` | `300` | Minimum gap between reminder/cleanup runs |
 
@@ -214,6 +307,9 @@ URL or a non-HTTPS base URL, and the error never echoes the values.
   security headers; no stack traces to visitors; structured logs without bodies or tokens.
 - CSV cells that could run as spreadsheet formulas are neutralised; exports state their
   filters, generation time, row count and a synthetic-data label.
+- Workbook text that looks like a formula is stored as text; the workbook has no macros and
+  no links to other workbooks (only the publisher's https source links). Files carry neutral properties (author "SafeSite", no company) and are
+  generated per request, never stored. Exports never fetch anything named by the visitor.
 
 ## Quality
 
@@ -221,14 +317,15 @@ Measured on the final commit; commands and details in [docs/qa.md](docs/qa.md).
 
 | Suite | Result |
 | --- | --- |
-| Backend: pytest on PostgreSQL 17 | **135 passed** (permissions, cross-workspace isolation incl. exports, every business gate with a negative test, concurrency, CSV injection, sessions, rate limits, reminders, seed determinism, release step) |
-| Backend: Ruff, mypy (strict) | clean, 48 source files |
-| Frontend: Vitest + Testing Library | **36 passed** |
+| Backend: pytest on PostgreSQL 17 | **176 passed** (permissions, cross-workspace isolation incl. exports, every business gate with a negative test, concurrency, CSV and spreadsheet formula injection, sessions, rate limits, reminders, seed determinism, release step, research validation, drill-through counts, findings, and workbook/report numbers after filter changes) |
+| Backend: Ruff, mypy (strict) | clean, 68 source files |
+| Frontend: Vitest + Testing Library | **42 passed** |
 | Frontend: typecheck, ESLint (0 warnings), build | clean |
-| Browser: Playwright (Chromium) against the production image | **22 passed**: all three journeys end to end, two-session isolation, phone layout, keyboard-only use, dashboard drill-through and export, and the landing page (nav, drawer, FAQ, demo button, layout at 375–1440 px) |
-| Accessibility: axe-core, WCAG 2.2 A/AA rules | **0 serious or critical violations** on 26 page states (desktop, phone, open dialogs, the landing page at four widths) |
-| Landing page: Lighthouse (median of 3) | mobile 99 / 100 / 100 / 100, desktop 99 / 100 / 100 / 100 (performance / accessibility / best practices / SEO) |
-| Dependency audit | 0 known vulnerabilities (npm, pip-audit) |
+| Browser: Playwright (Chromium) against the production image | **28 passed**: all three journeys end to end, both guided paths, chart-to-records counts, file downloads after a filter change, two-session isolation, phone layout, keyboard-only use, and the landing page (nav, drawer, FAQ, demo button, layout at 375–1440 px) |
+| Office files: LibreOffice 26.8 (CI and dev container) | **5 selections**: every workbook recalculated with 0 formula errors and every check OK; Word and PDF reports exactly 2 pages |
+| Accessibility: axe-core, WCAG 2.2 A/AA rules | **0 serious or critical violations** on 33 page states (desktop, phone, open dialogs, research and findings, the landing page at four widths) |
+| Landing page: Lighthouse (median of 3) | mobile 99 / 100 / 100 / 100, desktop 99 / 100 / 100 / 100 (performance / accessibility / best practices / SEO), measured before the two guided-path links were added; not re-measured |
+| Dependency audit | 0 known vulnerabilities (npm, pip-audit), with one unfixed Pillow advisory ignored because the code it affects is never called ([why](docs/qa.md#dependency-audit-exception)) |
 | Warm API latency (local Docker) | median 12–38 ms for lists and the dashboard |
 
 ## Project documents
@@ -239,6 +336,7 @@ Measured on the final commit; commands and details in [docs/qa.md](docs/qa.md).
   [docs/design.md](docs/design.md)
 - [docs/qa.md](docs/qa.md): test commands and results
 - [docs/case-study.md](docs/case-study.md): how the product was shaped and what was learned
+- [portfolio/SafeSite/](portfolio/SafeSite/): example workbook, Word and PDF report, page images
 - [docs/progress.md](docs/progress.md): what's done and what's next
 
 ## License

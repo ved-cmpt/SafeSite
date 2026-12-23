@@ -92,6 +92,47 @@ sleep, so the liveness check needs no database and the *Try the demo* button say
 the server is waking up. The database comparison in [DEPLOYMENT.md](DEPLOYMENT.md) favours a
 plan that never expires and never needs a manual un-pause over one with more storage.
 
+## From records to an answer someone can check
+
+The second release asked a harder question of the product: can a safety lead go from a number
+on the overview to a defensible proposal, and hand it to someone else as a file?
+
+**Every number opens its records.** A chart segment, a table row and a KPI each link to the
+list they count, with the same sites, dates, category and status scope. The browser suite
+clicks a bar and checks that the list total equals it. A rate with nothing to measure says
+*Unavailable* rather than 0 %, and a hazard without a rating says *Unassessed*, never *Low*.
+
+**Public statistics, kept apart.** Research adds published Alberta counts of accepted
+construction fatality claims. Choosing the source took more time than the code: it had to
+publish counts by type with totals to check against, under an open licence, for the
+construction industry specifically. The Alberta publications do. Their limits shaped the
+screen: no exposure data, so counts and shares rather
+than rates; a different counting year in each series, so the series are shown separately;
+claims only from insured work. The answer, *occupational disease or illness: 93 of 137 claims
+(67.9%) in 2022–2024*, sits next to those limits and the checks that produced it.
+
+**A finding is a proposal with its evidence.** Saving keeps the numerator, denominator,
+filters and source version. If the data changes, the finding says so and can be refreshed as
+a new version without losing the old one. It never creates hazards or actions: deciding what
+to do stays with a qualified person.
+
+**Files that agree with the screen.** The workbook and the two-page report come from the same
+functions as the screens, for one source at a time. The workbook does its own arithmetic in
+visible formulas next to the server's values, so a reviewer can see the agreement instead of
+trusting it. CI opens every file in LibreOffice, recalculates it and fails on any mismatch or
+a third page. Text a visitor typed, such as a hazard titled `=HYPERLINK(...)`, is stored as
+text, never as a formula, and a test proves it.
+
+What testing caught here:
+
+- A fully unticked selection was sent as "no filter" and silently showed everything; an
+  explicit empty selection now reaches the server and the report explains the gap.
+- Lower-casing a unit at the start of a phrase turned *WCB-Alberta* into *wcb-alberta*.
+- Floating-point shares such as 0.23399999 failed a naive equality check between the
+  workbook and the API; the workbook now stores rounded shares, compared with a tolerance.
+- Office libraries wrote their own name into the files' properties; the files now say
+  "SafeSite" with an empty company.
+
 ## What testing caught
 
 The test suites found real problems, not just regressions:
@@ -114,3 +155,5 @@ The test suites found real problems, not just regressions:
 - Email or push notifications alongside the in-app inbox.
 - Cross-browser runs (Firefox, WebKit) in CI and a small load test.
 - Organisation-specific risk matrices and action templates.
+- Exposure data (hours worked by trade) so public counts could become rates, and a test in
+  Microsoft Excel itself alongside LibreOffice.
