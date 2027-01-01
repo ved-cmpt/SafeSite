@@ -2,7 +2,7 @@ alembic==1.20.1
     # via safesite-api (pyproject.toml)
 annotated-doc==0.0.7
     # via fastapi
-annotated-types==0.8.0
+annotated-types==0.9.0
     # via pydantic
 anyio==4.16.0
     # via
@@ -12,7 +12,7 @@ click==8.5.1
     # via uvicorn
 et-xmlfile==2.0.0
     # via openpyxl
-fastapi==0.168.1
+fastapi==0.170.2
     # via safesite-api (pyproject.toml)
 fonttools==4.69.1
     # via fpdf2
@@ -30,13 +30,13 @@ markupsafe==3.0.4
     # via mako
 openpyxl==3.1.5
     # via safesite-api (pyproject.toml)
-opentelemetry-api==1.46.1
+opentelemetry-api==1.46.2
     # via fastapi
 pillow==13.0.0
     # via fpdf2
-psycopg==3.3.10
+psycopg==3.3.11
     # via safesite-api (pyproject.toml)
-psycopg-binary==3.3.10 ; implementation_name != 'pypy'
+psycopg-binary==3.3.11 ; implementation_name != 'pypy'
     # via psycopg
 pydantic==2.14.4
     # via
@@ -49,13 +49,13 @@ pydantic-settings==2.16.4
     # via safesite-api (pyproject.toml)
 python-docx==1.2.0
     # via safesite-api (pyproject.toml)
-python-dotenv==1.2.4
+python-dotenv==1.2.5
     # via pydantic-settings
 sqlalchemy==2.1.10
     # via
     #   safesite-api (pyproject.toml)
     #   alembic
-starlette==1.10.0
+starlette==1.11.2
     # via fastapi
 typing-extensions==4.16.0
     # via
@@ -78,5 +78,5 @@ tzdata==2026.6
     # via
     #   safesite-api (pyproject.toml)
     #   psycopg
-uvicorn==0.57.0
+uvicorn==0.58.0
     # via safesite-api (pyproject.toml)
